@@ -1,90 +1,194 @@
-import type { Document } from '../domain/Document.ts';
+import { AddToCommand } from '../commands/AddToCommand.ts';
+import { BringToFrontCommand } from '../commands/BringToFrontCommand.ts';
+import { CommandHistory } from '../commands/CommandHistory.ts';
+import { CreateCommand } from '../commands/CreateCommand.ts';
+import { DeleteCommand } from '../commands/DeleteCommand.ts';
 import type { DocumentHost } from '../commands/DocumentHost.ts';
+import type { EditCommand } from '../commands/EditCommand.ts';
+import { GroupCommand } from '../commands/GroupCommand.ts';
+import { MoveCommand } from '../commands/MoveCommand.ts';
+import { ScaleCommand } from '../commands/ScaleCommand.ts';
+import { SendToBackCommand } from '../commands/SendToBackCommand.ts';
+import { SetAttributeCommand } from '../commands/SetAttributeCommand.ts';
+import { UngroupCommand } from '../commands/UngroupCommand.ts';
+import { CommandError } from '../domain/CommandError.ts';
+import { Document } from '../domain/Document.ts';
+import { NumberFormat } from '../domain/NumberFormat.ts';
 import type { EditorApi } from './EditorApi.ts';
 import type { EditorDependencies } from './EditorDependencies.ts';
+import { FileAccessError } from '../io/FileAccessError.ts';
 
 /**
  * Application facade: the only object the CLI talks to.
  *
- * Responsibilities (implemented in the editor phase):
+ * Responsibilities:
  * - own the current document and its source path;
- * - build one edit command per editing call and run it through the history;
- * - translate io failures into the specified `error:` messages;
+ * - build exactly one edit command per editing call and run it through the
+ *   undo/redo history;
+ * - keep the injected io ports as the only way to touch files/parsing;
+ * - translate file failures into the specified `error:` messages;
  * - lock undo/redo after document (io) commands;
- * - keep failed commands side-effect free (command snapshots are restored).
- *
- * NOTE: this skeleton is replaced by the full implementation in the editor
- * phase; the public surface is frozen by the design contract.
+ * - keep failed commands side-effect free (commands restore their snapshot).
  */
 export class Editor implements EditorApi, DocumentHost {
-  protected readonly deps: EditorDependencies;
-  protected document: Document | null = null;
+  readonly #deps: EditorDependencies;
+  readonly #history = new CommandHistory();
+  #document: Document | null = null;
 
   constructor(deps: EditorDependencies) {
-    this.deps = deps;
+    this.#deps = deps;
   }
 
+  // --- DocumentHost -------------------------------------------------------
+
   getDocument(): Document | null {
-    return this.document;
+    return this.#document;
   }
 
   setDocument(document: Document | null): void {
-    this.document = document;
+    this.#document = document;
   }
 
+  /** The current document, or `no document. use 'init' or 'read' first`. */
   requireDocument(): Document {
-    if (this.document === null) {
-      throw new Error('not implemented: requireDocument');
+    const document = this.#document;
+    if (document === null) {
+      throw new CommandError("no document. use 'init' or 'read' first");
     }
-    return this.document;
+    return document;
   }
 
-  init(_width?: number, _height?: number): string {
-    throw new Error('not implemented: init');
+  // --- Document (io) commands: undo/redo is forbidden afterwards ----------
+
+  init(width?: number, height?: number): string {
+    const document = new Document(width, height);
+    this.#document = document;
+    this.#history.clear();
+    return `canvas ${Editor.#formatSize(document.width)}x${Editor.#formatSize(document.height)} created`;
   }
-  read(_file: string): string {
-    throw new Error('not implemented: read');
+
+  read(file: string): string {
+    const xml = this.#readText(file);
+    const parsed = this.#deps.svgParser.parse(xml, file);
+    parsed.document.setSourcePath(file);
+    this.#document = parsed.document;
+    this.#history.clear();
+    const lines = parsed.warnings.map((warning) => `warning: ${warning}`);
+    lines.push(`read ${file} (${parsed.document.countElements()} elements)`);
+    return lines.join('\n');
   }
-  save(_file?: string): string {
-    throw new Error('not implemented: save');
+
+  save(file?: string): string {
+    const document = this.requireDocument();
+    const path = file ?? document.sourcePath;
+    if (path === null) {
+      throw new CommandError("no file path: use 'save <file.svg>'");
+    }
+    const xml = this.#deps.svgWriter.serialize(document);
+    this.#writeText(path, xml);
+    this.#history.lock();
+    return `saved to ${path} (${document.countElements()} elements)`;
   }
-  canvas(_width?: number, _height?: number): string {
-    throw new Error('not implemented: canvas');
+
+  canvas(width?: number, height?: number): string {
+    const document = this.requireDocument();
+    if (width === undefined && height === undefined) {
+      return `canvas ${Editor.#formatSize(document.width)}x${Editor.#formatSize(document.height)}`;
+    }
+    const oldWidth = document.width;
+    const oldHeight = document.height;
+    try {
+      document.resize(width ?? oldWidth, height ?? oldHeight);
+    } catch (error) {
+      document.resize(oldWidth, oldHeight);
+      throw error;
+    }
+    this.#history.lock();
+    return `canvas resized to ${Editor.#formatSize(document.width)}x${Editor.#formatSize(document.height)}`;
   }
-  createShape(_type: string, _id: string, _args: readonly string[]): string {
-    throw new Error('not implemented: createShape');
+
+  // --- Edit commands: one call == one undo unit ---------------------------
+
+  createShape(type: string, id: string, args: readonly string[]): string {
+    this.requireDocument();
+    const parsed = this.#deps.shapeFactory.create(type, id, args);
+    return this.#run(new CreateCommand(parsed.shape, parsed.inContainerId));
   }
-  deleteShape(_id: string): string {
-    throw new Error('not implemented: deleteShape');
+
+  deleteShape(id: string): string {
+    return this.#run(new DeleteCommand(id));
   }
-  moveShape(_id: string, _dx: number, _dy: number): string {
-    throw new Error('not implemented: moveShape');
+
+  moveShape(id: string, dx: number, dy: number): string {
+    return this.#run(new MoveCommand(id, dx, dy));
   }
-  scaleShape(_id: string, _factor: number): string {
-    throw new Error('not implemented: scaleShape');
+
+  scaleShape(id: string, factor: number): string {
+    return this.#run(new ScaleCommand(id, factor));
   }
-  setAttribute(_id: string, _name: string, _value: string): string {
-    throw new Error('not implemented: setAttribute');
+
+  setAttribute(id: string, name: string, value: string): string {
+    return this.#run(new SetAttributeCommand(id, name, value));
   }
-  groupShapes(_newId: string, _ids: readonly string[]): string {
-    throw new Error('not implemented: groupShapes');
+
+  groupShapes(newId: string, ids: readonly string[]): string {
+    return this.#run(new GroupCommand(newId, ids));
   }
-  ungroupShape(_id: string): string {
-    throw new Error('not implemented: ungroupShape');
+
+  ungroupShape(id: string): string {
+    return this.#run(new UngroupCommand(id));
   }
-  addToGroup(_containerId: string, _id: string): string {
-    throw new Error('not implemented: addToGroup');
+
+  addToGroup(containerId: string, id: string): string {
+    return this.#run(new AddToCommand(containerId, id));
   }
-  bringToFront(_id: string): string {
-    throw new Error('not implemented: bringToFront');
+
+  bringToFront(id: string): string {
+    return this.#run(new BringToFrontCommand(id));
   }
-  sendToBack(_id: string): string {
-    throw new Error('not implemented: sendToBack');
+
+  sendToBack(id: string): string {
+    return this.#run(new SendToBackCommand(id));
   }
+
   undo(): string {
-    throw new Error('not implemented: undo');
+    this.requireDocument();
+    return this.#history.undo(this);
   }
+
   redo(): string {
-    throw new Error('not implemented: redo');
+    this.requireDocument();
+    return this.#history.redo(this);
+  }
+
+  #run(command: EditCommand): string {
+    this.requireDocument();
+    return this.#history.execute(command, this);
+  }
+
+  #readText(file: string): string {
+    try {
+      return this.#deps.fileGateway.readText(file);
+    } catch (error) {
+      if (error instanceof FileAccessError) {
+        throw new CommandError(`cannot ${error.operation} file: ${error.path}`);
+      }
+      throw error;
+    }
+  }
+
+  #writeText(file: string, contents: string): void {
+    try {
+      this.#deps.fileGateway.writeText(file, contents);
+    } catch (error) {
+      if (error instanceof FileAccessError) {
+        throw new CommandError(`cannot ${error.operation} file: ${error.path}`);
+      }
+      throw error;
+    }
+  }
+
+  static #formatSize(value: number): string {
+    return NumberFormat.format(value);
   }
 }
