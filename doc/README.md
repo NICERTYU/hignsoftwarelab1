@@ -1,5 +1,7 @@
 # Lab1 Phase 1 — SVG 编辑器（CLI）架构与质量报告
 
+**Git 仓库地址：<https://github.com/NICERTYU/hignsoftwarelab1>**（最终代码在 `main` 分支，最终提交已打 tag `final`）
+
 本项目用 **TypeScript + 面向对象** 实现一个 REPL 式 SVG 矢量图形编辑器。
 核心要求：命令全部以图形 `id` 定位、容器与叶子统一操作（Composite）、编辑命令可撤销重做（Command 模式）。
 
