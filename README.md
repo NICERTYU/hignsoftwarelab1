@@ -5,6 +5,7 @@
 
 - 架构方案、过程记录、一致性自查与质量保证：见 [`doc/README.md`](doc/README.md)
 - 设计契约（模块边界 / 冻结接口 / 消息格式）：见 [`doc/design-contracts.md`](doc/design-contracts.md)
+- 独立 QA 复核报告（需求符合性 PASS/FAIL 清单与证据）：见 [`notes/qa-report.md`](notes/qa-report.md)
 
 ## 运行
 
@@ -26,7 +27,7 @@ npm start
 
 ```bash
 npm run typecheck    # tsc --noEmit
-npm test             # 单元测试 + 全链路 transcript 测试
+npm test             # 251 条测试（单元 + 需求 transcript 全链路 + 依赖/范式审计）
 ```
 
 ## 快速体验
