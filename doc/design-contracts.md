@@ -189,8 +189,10 @@ undo(): string; redo(): string; getDocument(): Document | null; requireDocument(
 - `save()` 无参时使用 `document.sourcePath`；从未 read 过则抛 `no file path: use 'save <file.svg>'`。
 - 文件失败翻译：`FileAccessError` → `cannot read file: <path>` / `cannot write file: <path>`。
 - **失败命令零副作用**：任何抛错都不能改变文档；`undo`/`redo` 在 io 锁定期内报错。
-- `init`/`read` 成功：替换文档、`history.clear()` + 锁定；`save`/`canvas` 改尺寸成功：锁定。
-- `canvas` 无参数仅显示，**不加锁**；带参数改尺寸才加锁。
+- `init`/`read` 成功：替换文档、`history.clear()` + 锁定；`save` 成功：仅锁定（文档未变，历史仍有效）；
+  `canvas` **改尺寸**成功：`history.clear()` + 锁定。原因：undo 采用整文档快照，若保留 resize 之前的命令，
+  解锁后再 undo 会顺手把画布尺寸还原成 resize 前的值；清空历史即可保证 io 边界不可跨越。
+- `canvas` 无参数仅显示，**不加锁也不清空历史**。
 
 ### 4.6 CLI（cli 组）
 
@@ -247,7 +249,7 @@ CLI 参数解析约定：
 | scale | `<label> scaled by <factor>` |
 | set | `<label> updated: <attr>="<value>"`（值统一用 `TextFormat.quote`；见 §6 计划样例） |
 | group | `g#<newId> created with <n> child(ren)`（n=1 用 `child`，否则 `children`） |
-| ungroup | `g#<id> ungrouped (<n> children promoted)` |
+| ungroup | `g#<id> ungrouped (<n> child/children promoted)`（n=1 用 `child`） |
 | addto | `<label> added to <containerLabel>` |
 | front / back | `<label> moved to front` / `<label> moved to back` |
 | help | 全部命令与语法（格式自由，见 §5.3） |
@@ -263,7 +265,7 @@ CLI 参数解析约定：
 | move（叶子） | `<label> moved back to (oldX,oldY)` |
 | move（容器） | `<label> moved back by (-dx,-dy)` |
 | scale | `<label> scaled back by <1/factor>` |
-| set | `<label> updated: <attr>="<oldValue>"`（原文 §6 样例：undo 后打印恢复值） |
+| set | `<label> updated: <attr>="<oldValue>"`（原文 §6 样例：undo 后打印恢复值）；若该属性原先不存在则打印 `<label> updated: <attr> removed`（表示回到"未设置"状态） |
 | group | `g#<id> grouping undone` |
 | ungroup | `g#<id> regrouped` |
 | addto | `<label> restored into <oldParentLabel>` |
@@ -323,7 +325,9 @@ unknown attribute: color
   - 缺 id 自动分配：**按标签名计数** `rect1`、`rect2`…，跳过已有 id；逐条 warning：
     `warning: assigned id rect1 to unnamed <rect>`；
   - 文件内重复 id → `id already exists: <id>`；
-  - 支持嵌套 `<g>`、`<text>` 文本内容、fill/stroke/stroke-width；`<title>`/`<desc>`/`<metadata>` 忽略；
+  - 支持嵌套 `<g>`、`<text>` 文本内容、fill/stroke/stroke-width；`<text>` 载荷做**首尾空白修剪**
+    （内部空白原样保留；`<text>imported</text>` 与 CLI 生成的单行文本不受影响，从而 save/read 字节稳定）；
+    `<title>`/`<desc>`/`<metadata>` 忽略；
     其余未知元素 → `unknown shape type: <tag> (is the plugin loaded?)`；
   - 必需几何属性缺失 → `invalid svg: missing attribute "<attr>" on <tag>`；
     数值非法 → `invalid svg: invalid number "<raw>" on <tag>`；

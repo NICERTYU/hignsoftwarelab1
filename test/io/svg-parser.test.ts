@@ -134,6 +134,20 @@ test('SvgParser reads text content and presentation attributes', () => {
   assertEqual(rect?.readAttribute('stroke-width'), '2');
 });
 
+test('SvgParser trims surrounding text whitespace but keeps internal spacing', () => {
+  const parsed = parser().parse(
+    `<svg width="100" height="100">
+      <text id="t1" x="1" y="2">
+        hello   world
+      </text>
+      <text id="t2" x="1" y="2">   </text>
+    </svg>`,
+    'trim.svg',
+  );
+  assertEqual(parsed.document.find('t1')?.readAttribute('text'), 'hello   world');
+  assertEqual(parsed.document.find('t2')?.readAttribute('text'), '');
+});
+
 test('SvgParser ignores title, desc and metadata elements', () => {
   const parsed = parser().parse(
     `<svg width="100" height="100">

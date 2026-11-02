@@ -41,8 +41,9 @@ export class UngroupCommand extends EditCommand {
     children.forEach((child, offset) => {
       document.attach(child, location.parent, location.index + offset);
     });
+    const childWord = children.length === 1 ? 'child' : 'children';
     return {
-      message: `${container.label} ungrouped (${children.length} children promoted)`,
+      message: `${container.label} ungrouped (${children.length} ${childWord} promoted)`,
       undoMessage: `${container.label} regrouped`,
     };
   }

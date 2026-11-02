@@ -1,0 +1,54 @@
+@startuml 模块依赖（包图）
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam componentStyle rectangle
+
+package "src/domain（模型内核）" as domain {
+  [Shape / Container / Canvas]
+  [Document]
+  [ShapeFactory]
+  [Rect / Circle / Ellipse / Line / TextShape / Group]
+  [NumberFormat / TextFormat / CommandError]
+}
+
+package "src/commands（命令层）" as commands {
+  [EditCommand + 10 个具体命令]
+  [CommandHistory]
+}
+
+package "src/io（持久化）" as io {
+  [XmlParser / SvgParser / SvgWriter]
+  [FileSystemGateway]
+  [端口接口 SvgParserPort / SvgWriterPort / FileGateway]
+}
+
+package "src/editor（应用门面）" as editor {
+  [Editor]
+  [EditorApi]
+}
+
+package "src/cli（表现层）" as cli {
+  [CommandLexer / CommandDispatcher]
+  [Tree / Show / Help Formatter]
+  [Repl]
+}
+
+[main.ts\n组合根] as main
+
+main --> cli
+main --> editor
+main --> io
+main --> domain
+
+cli --> editor : EditorApi（用例调用）
+cli --> domain : 格式化 / 错误类型
+
+editor --> commands : 构造并执行命令
+editor --> domain : 模型操作
+editor ..> io : 端口接口（端口 / 适配器）
+
+commands --> domain
+
+io --> domain : 构造模型对象
+
+@enduml

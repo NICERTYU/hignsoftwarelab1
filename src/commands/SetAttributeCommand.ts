@@ -7,8 +7,9 @@ import type { CommandOutcome } from './EditCommand.ts';
  * `set <id> <attr> <value>` — writes one whitelisted attribute.
  *
  * The whitelist and the numeric validation live in the domain (`Shape.setAttribute`
- * / `setOwnAttribute`), so the command only reports the old value for undo.
- * An attribute that was never set reports an empty previous value.
+ * / `setOwnAttribute`), so the command only reports the old value for undo: the
+ * previous value when the attribute existed, or `<attr> removed` when it was
+ * absent before the command (the snapshot restores that absence).
  */
 export class SetAttributeCommand extends EditCommand {
   readonly #id: string;
@@ -24,11 +25,13 @@ export class SetAttributeCommand extends EditCommand {
 
   protected override apply(document: Document): CommandOutcome {
     const shape = document.require(this.#id);
-    const previous = shape.readAttribute(this.#name) ?? '';
+    const previous = shape.readAttribute(this.#name);
     shape.setAttribute(this.#name, this.#value);
     return {
       message: `${shape.label} updated: ${this.#name}=${TextFormat.quote(this.#value)}`,
-      undoMessage: `${shape.label} updated: ${this.#name}=${TextFormat.quote(previous)}`,
+      undoMessage: previous === undefined
+        ? `${shape.label} updated: ${this.#name} removed`
+        : `${shape.label} updated: ${this.#name}=${TextFormat.quote(previous)}`,
     };
   }
 }

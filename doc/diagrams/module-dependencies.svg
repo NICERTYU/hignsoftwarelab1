@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="650" viewBox="0 0 920 650" font-family="Segoe UI, Microsoft YaHei, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,3 L0,6 z" fill="#444444"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="650" fill="#fcfcfc"/>
+  <text x="24" y="30" font-size="16" font-weight="bold" fill="#222">SVG Editor — 模块依赖图（箭头 A → B 表示 A 依赖 B）</text>
+  <text x="24" y="50" font-size="12" fill="#666">实线：编译期依赖　虚线：仅依赖端口接口 / 公共类型</text>
+
+  <!-- main.ts -->
+  <rect x="330" y="70" width="180" height="48" rx="6" fill="#f2f2f2" stroke="#666666"/>
+  <text x="420" y="91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222">main.ts</text>
+  <text x="420" y="108" font-size="11" text-anchor="middle" fill="#555">组合根 · 依赖注入</text>
+
+  <!-- cli -->
+  <rect x="40" y="170" width="260" height="86" rx="8" fill="#e9f7f6" stroke="#2d9c8f" stroke-width="1.5"/>
+  <text x="170" y="192" font-size="13" font-weight="bold" text-anchor="middle" fill="#14655d">src/cli（表现层）</text>
+  <text x="170" y="212" font-size="11" text-anchor="middle" fill="#335">CommandLexer · CommandDispatcher</text>
+  <text x="170" y="229" font-size="11" text-anchor="middle" fill="#335">TreeFormatter · ShowFormatter · HelpFormatter</text>
+  <text x="170" y="246" font-size="11" text-anchor="middle" fill="#335">Repl</text>
+
+  <!-- editor -->
+  <rect x="370" y="170" width="190" height="86" rx="8" fill="#f0eaff" stroke="#7b61c9" stroke-width="1.5"/>
+  <text x="465" y="192" font-size="13" font-weight="bold" text-anchor="middle" fill="#4a2f9c">src/editor（应用门面）</text>
+  <text x="465" y="212" font-size="11" text-anchor="middle" fill="#335">Editor : EditorApi</text>
+  <text x="465" y="229" font-size="11" text-anchor="middle" fill="#335">用例编排 · IO 锁 · 错误翻译</text>
+
+  <!-- io -->
+  <rect x="630" y="170" width="250" height="86" rx="8" fill="#fff4e0" stroke="#f5a623" stroke-width="1.5"/>
+  <text x="755" y="192" font-size="13" font-weight="bold" text-anchor="middle" fill="#8a5a00">src/io（持久化）</text>
+  <text x="755" y="212" font-size="11" text-anchor="middle" fill="#335">XmlParser · SvgParser · SvgWriter</text>
+  <text x="755" y="229" font-size="11" text-anchor="middle" fill="#335">FileSystemGateway（fs 隔离）</text>
+  <text x="755" y="246" font-size="11" text-anchor="middle" fill="#335">端口：SvgParserPort / SvgWriterPort / FileGateway</text>
+
+  <!-- commands -->
+  <rect x="300" y="320" width="260" height="72" rx="8" fill="#eef7e8" stroke="#5aa469" stroke-width="1.5"/>
+  <text x="430" y="342" font-size="13" font-weight="bold" text-anchor="middle" fill="#2f6b3c">src/commands（命令层）</text>
+  <text x="430" y="362" font-size="11" text-anchor="middle" fill="#335">EditCommand（Memento undo）× 10</text>
+  <text x="430" y="379" font-size="11" text-anchor="middle" fill="#335">CommandHistory（undo/redo 栈）</text>
+
+  <!-- domain -->
+  <rect x="240" y="455" width="580" height="150" rx="8" fill="#e8f1ff" stroke="#4a90d9" stroke-width="1.5"/>
+  <text x="530" y="478" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f4f86">src/domain（模型内核，不依赖其他模块）</text>
+  <text x="530" y="500" font-size="11" text-anchor="middle" fill="#335">Shape（抽象）· Container · Canvas · Document（id 索引 / attach-detach）</text>
+  <text x="530" y="519" font-size="11" text-anchor="middle" fill="#335">Rect · Circle · Ellipse · Line · TextShape · Group（Composite）</text>
+  <text x="530" y="538" font-size="11" text-anchor="middle" fill="#335">ShapeFactory（类型名分派 · 插件注册点）· NumberFormat · TextFormat · CommandError</text>
+  <text x="530" y="561" font-size="11" text-anchor="middle" fill="#777">几何操作 / 属性白名单 / tree/show 文本均由多态提供，命令层不含 tag 分支</text>
+
+  <!-- edges -->
+  <line x1="410" y1="118" x2="350" y2="170" stroke="#444" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <text x="362" y="146" font-size="11" fill="#444">构造</text>
+
+  <line x1="450" y1="118" x2="450" y2="170" stroke="#444" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <text x="456" y="146" font-size="11" fill="#444">构造</text>
+
+  <line x1="505" y1="100" x2="690" y2="170" stroke="#444" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <text x="590" y="128" font-size="11" fill="#444">构造</text>
+
+  <path d="M330,94 L20,94 L20,530 L240,530" fill="none" stroke="#444" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+  <text x="28" y="118" font-size="11" fill="#444">构造 ShapeFactory</text>
+
+  <line x1="300" y1="213" x2="370" y2="213" stroke="#444" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <text x="305" y="206" font-size="11" fill="#444">EditorApi</text>
+
+  <line x1="560" y1="213" x2="630" y2="213" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+  <text x="570" y="206" font-size="11" fill="#444">端口接口</text>
+
+  <line x1="430" y1="256" x2="430" y2="320" stroke="#444" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <text x="437" y="292" font-size="11" fill="#444">new / execute</text>
+
+  <line x1="512" y1="256" x2="640" y2="455" stroke="#444" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <text x="560" y="300" font-size="11" fill="#444">模型操作</text>
+
+  <line x1="370" y1="392" x2="370" y2="455" stroke="#444" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <text x="377" y="428" font-size="11" fill="#444">Document / Shape</text>
+
+  <path d="M125,256 L125,530 L240,530" fill="none" stroke="#444" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+  <text x="132" y="470" font-size="11" fill="#444">NumberFormat / TextFormat / CommandError</text>
+
+  <line x1="735" y1="256" x2="700" y2="455" stroke="#444" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <text x="740" y="350" font-size="11" fill="#444">构造模型对象</text>
+</svg>

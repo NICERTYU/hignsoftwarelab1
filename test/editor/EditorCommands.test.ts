@@ -148,7 +148,7 @@ test('Editor groups, ungroups, adds to and reorders shapes', () => {
   editor.createShape('g', 'outer', []);
   editor.createShape('g', 'inner', ['in', 'outer']);
   editor.createShape('rect', 'inside', ['0', '0', '10', '10', 'in', 'inner']);
-  assertEquals(editor.ungroupShape('inner'), 'g#inner ungrouped (1 children promoted)');
+  assertEquals(editor.ungroupShape('inner'), 'g#inner ungrouped (1 child promoted)');
   assertEquals(childIds(requireContainer(editor.requireDocument(), 'outer')), ['inside']);
   assertEquals(editor.undo(), 'g#inner regrouped');
 });

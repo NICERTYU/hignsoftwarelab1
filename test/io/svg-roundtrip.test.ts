@@ -112,6 +112,34 @@ test('text entities and escaping survive a full round trip', () => {
   assertEqual(writer.serialize(reloaded), saved);
 });
 
+test('pretty-printed multi-line text is trimmed and saves inline', () => {
+  const parser = new SvgParser(ShapeFactory.builtin());
+  const writer = new SvgWriter();
+  const source = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300">',
+    '  <text id="t1" x="10" y="290">',
+    '    imported',
+    '  </text>',
+    '</svg>',
+    '',
+  ].join('\n');
+
+  const parsed = parser.parse(source, 'pretty.svg');
+  const text = parsed.document.find('t1');
+  assertEqual(text?.readAttribute('text'), 'imported');
+  assertEqual(text?.treeGeometry(), '(10,290) "imported"');
+
+  const expected =
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">\n' +
+    '  <text id="t1" x="10" y="290">imported</text>\n' +
+    '</svg>\n';
+  const saved = writer.serialize(parsed.document);
+  assertEquals(saved, expected);
+  assertEqual(parser.parse(saved, 'pretty.svg').document.find('t1')?.readAttribute('text'), 'imported');
+});
+
 test('the file gateway + parser + writer form a working save/read pipeline', () => {
   mkdirSync(tempRoot, { recursive: true });
   const path = join(tempRoot, 'pipeline.svg');

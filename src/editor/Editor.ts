@@ -29,6 +29,14 @@ import { FileAccessError } from '../io/FileAccessError.ts';
  * - translate file failures into the specified `error:` messages;
  * - lock undo/redo after document (io) commands;
  * - keep failed commands side-effect free (commands restore their snapshot).
+ *
+ * History boundaries: `init`/`read` start a new document, so they clear the
+ * history; `save` only locks it. A canvas RESIZE clears it too (and therefore
+ * locks): undo is implemented with whole-document snapshots, so keeping
+ * pre-resize edit commands would let a later undo silently restore the old
+ * canvas size — the resize must remain an uncrossable io boundary, exactly
+ * like a document load. After the next edit command, undo crosses only edits
+ * made after the resize.
  */
 export class Editor implements EditorApi, DocumentHost {
   readonly #deps: EditorDependencies;
@@ -103,7 +111,11 @@ export class Editor implements EditorApi, DocumentHost {
       document.resize(oldWidth, oldHeight);
       throw error;
     }
-    this.#history.lock();
+    // A resize is an io history boundary like init/read: undo snapshots are
+    // whole documents, so keeping pre-resize commands would let an undo
+    // silently restore the old canvas size. Clearing the history guarantees
+    // undo can only ever cross edits made after the resize.
+    this.#history.clear();
     return `canvas resized to ${Editor.#formatSize(document.width)}x${Editor.#formatSize(document.height)}`;
   }
 

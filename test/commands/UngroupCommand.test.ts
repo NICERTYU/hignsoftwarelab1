@@ -29,6 +29,17 @@ test('UngroupCommand promotes children in order at the container position', () =
   assertEquals(childIds(requireContainer(host.require(), 'flowchart')), ['start', 'label', 'arrow1']);
 });
 
+test('UngroupCommand uses the singular child wording for one promoted child', () => {
+  const document = createDocument();
+  addShape(document, 'g', 'outer');
+  addShape(document, 'g', 'inner', [], 'outer');
+  addShape(document, 'circle', 'c1', ['1', '2', '3'], 'inner');
+  const host = new TestHost(document);
+
+  assertEquals(new UngroupCommand('inner').execute(host), 'g#inner ungrouped (1 child promoted)');
+  assertEquals(childIds(requireContainer(host.require(), 'outer')), ['c1']);
+});
+
 test('UngroupCommand restores the id index for promoted children', () => {
   const document = createDocument();
   addShape(document, 'g', 'outer');

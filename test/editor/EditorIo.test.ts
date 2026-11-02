@@ -151,7 +151,7 @@ test('Editor.save maps write failures, and a failed save does not lock undo', ()
   assertEquals(editor.undo(), 'rect#r1 removed');
 });
 
-test('Editor.canvas displays the size, resizes with arguments and locks only on resize', () => {
+test('Editor.canvas displays the size, resizes with arguments and treats a resize as a history boundary', () => {
   const { editor } = makeFixture();
   editor.init(800, 600);
   assertEquals(editor.canvas(), 'canvas 800x600');
@@ -170,6 +170,27 @@ test('Editor.canvas displays the size, resizes with arguments and locks only on 
   assertEquals(editor.canvas(500, 250), 'canvas resized to 500x250');
   assertEquals(editor.requireDocument().width, 500);
   assertEquals(editor.requireDocument().height, 250);
+});
+
+test('Editor.canvas resize clears pre-resize undo units so undo never restores the old size', () => {
+  const { editor } = makeFixture();
+  editor.init(800, 600);
+  editor.createShape('rect', 'r1', ['0', '0', '10', '10']);
+
+  assertEquals(editor.canvas(1024, 768), 'canvas resized to 1024x768');
+  // A bare undo right after the io command is still forbidden.
+  assertThrows(() => editor.undo(), LOCKED);
+
+  // The post-resize edit is the only undo unit; the create of r1 is gone.
+  editor.createShape('rect', 'r2', ['0', '0', '10', '10']);
+  assertEquals(editor.undo(), 'rect#r2 removed');
+  assertThrows(() => editor.undo(), 'nothing to undo');
+
+  // The canvas size survived both the undo and the failed second undo.
+  assertEquals(editor.requireDocument().width, 1024);
+  assertEquals(editor.requireDocument().height, 768);
+  assertEquals(editor.requireDocument().countElements(), 1);
+  assertEquals(editor.requireDocument().require('r1').parent?.label, 'svg');
 });
 
 test('Editor.canvas rejects invalid sizes without mutating the canvas or locking undo', () => {

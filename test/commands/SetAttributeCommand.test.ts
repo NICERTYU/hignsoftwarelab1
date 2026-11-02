@@ -49,7 +49,8 @@ test('SetAttributeCommand sets presentation attributes and geometry', () => {
 
   assertEquals(history.execute(new SetAttributeCommand('c1', 'fill', 'red'), host), 'circle#c1 updated: fill="red"');
   assertEquals(host.require().require('c1').readAttribute('fill'), 'red');
-  assertEquals(history.undo(host), 'circle#c1 updated: fill=""');
+  // The attribute did not exist before, so undo reports that it was removed.
+  assertEquals(history.undo(host), 'circle#c1 updated: fill removed');
   assertEquals(host.require().require('c1').readAttribute('fill'), undefined);
 
   assertEquals(history.execute(new SetAttributeCommand('r1', 'width', '120'), host), 'rect#r1 updated: width="120"');
@@ -62,6 +63,8 @@ test('SetAttributeCommand sets presentation attributes and geometry', () => {
     'circle#c1 updated: stroke-width="2"',
   );
   assertEquals(host.require().require('c1').readAttribute('stroke-width'), '2');
+  assertEquals(history.undo(host), 'circle#c1 updated: stroke-width removed');
+  assertEquals(host.require().require('c1').readAttribute('stroke-width'), undefined);
 });
 
 test('SetAttributeCommand rejects unknown attributes without side effects', () => {
