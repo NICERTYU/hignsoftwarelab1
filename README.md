@@ -1,65 +1,37 @@
-# SVG Editor (CLI) — Lab1 Phase 1
+# SVG Editor (CLI) & Plugin Ecosystem — Lab1 Phase 1 & Phase 2
 
-一个用 **TypeScript + 面向对象** 实现的 SVG 矢量图形编辑器命令行工具（REPL）。
-核心设计：**Command 模式**（编辑命令 + 撤销/重做栈）与 **Composite 模式**（容器 `<g>` 与叶子图形统一操作）。
+基于 **TypeScript + 面向对象 + 微内核插件架构** 的 SVG 矢量图形编辑器（CLI）、VSCode SVG 扩展以及 DeepSeek Harness (`dsh`) 安全护栏插件。
 
-## Git 仓库地址
+## Git 仓库与标签
 
-**<https://github.com/NICERTYU/hignsoftwarelab1>**
+- **GitHub**：<https://github.com/NICERTYU/hignsoftwarelab1>
+- **Phase 1 基线**：tag `final`
+- **Phase 2 最终交付**：tag `p2`
 
-- 代码托管：GitHub（`main` 分支为最终代码）
-- 最终版本：已打 tag `final`（`git clone --branch final <仓库地址>` 或 `git checkout final`）
-- 架构方案、过程记录、一致性自查与质量保证文档：见 [`doc/README.md`](doc/README.md)
+## 三大部分导航
 
-```bash
-git clone https://github.com/NICERTYU/hignsoftwarelab1.git
-cd hignsoftwarelab1
-npm install && npm run cli
-```
+1. **第一部分：VSCode 插件实践** → [`vscode-svg-extension/`](vscode-svg-extension/)（Explorer `.svg` 文件 `[]` 标记 + 原生 Outline 大纲定位）
+2. **第二部分：CLI 插件式重构** → [`src/kernel/`](src/kernel/)（微内核 + 4 扩展点）、[`src/host/`](src/host/)（统一注册回滚 + 双装配加载器）、[`plugins/`](plugins/)（6 个独立插件包：`builtin-shapes`、`builtin-commands`、`command-stats`、`command-dir`、`shape-box`、`tree-star`）
+3. **第三部分：DeepSeek Harness 插件** → [`dsh-plugin/`](dsh-plugin/)（`dsh-guard-checkpoint`：Cordis 安全护栏与 Memento 检查点回滚）
 
-## 文档导航
+## 文档与指标
 
-- 架构方案、过程记录、一致性自查与质量保证：见 [`doc/README.md`](doc/README.md)
-- 设计契约（模块边界 / 冻结接口 / 消息格式）：见 [`doc/design-contracts.md`](doc/design-contracts.md)
-- 独立 QA 复核报告（需求符合性 PASS/FAIL 清单与证据）：见 [`notes/qa-report.md`](notes/qa-report.md)
+- Phase 2 完整文档（扩展点清单、双装配、架构对比图、4 条 ADR、A.3 分析、DSH 插件与 AI 协作记录）：[`doc/README.md`](doc/README.md)
+- 自动生成代码指标报告（`final` vs `p2`）：[`docs/metrics/metrics-report.md`](docs/metrics/metrics-report.md)
+- Phase 1 冻结契约与 QA 报告：[`doc/design-contracts.md`](doc/design-contracts.md)、[`notes/qa-report.md`](notes/qa-report.md)
 
-## 运行
-
-要求 Node.js 24（原生执行 TypeScript；Node 22.18+ 也可用 `npm run build && npm start`）。
+## 快速运行与验收
 
 ```bash
-npm install          # 仅开发依赖：typescript + @types/node
-npm run cli          # 启动 REPL（无需编译）
+npm install
+npm run typecheck                                        # 全量 TypeScript 严格检查
+npm test                                                 # 281 条 CLI / 插件 / 双装配 / 审计测试
+npm --prefix vscode-svg-extension run build && npm --prefix vscode-svg-extension test
+npm --prefix dsh-plugin test
+npm run metrics                                          # 从 git 历史重新生成 docs/metrics/
+
+# CLI 启动方式
+npm run cli                                              # 方式 A：代码装配
+node src/main.ts --config plugins.config.json            # 方式 B：配置动态加载
+node src/main.ts --no-plugins                            # 仅内置能力（与 Phase 1 `final` 逐字节兼容）
 ```
-
-也可以编译为 JavaScript 后运行（适用于更老的 Node）：
-
-```bash
-npm run build
-npm start
-```
-
-## 测试
-
-```bash
-npm run typecheck    # tsc --noEmit
-npm test             # 251 条测试（单元 + 需求 transcript 全链路 + 依赖/范式审计）
-```
-
-## 快速体验
-
-```text
-$ npm run cli
-svg-editor 0.1 — type 'help' for commands
-
-svg> init 400 200
-canvas 400x200 created
-svg> create g flow
-g#flow created
-svg> create rect start 30 70 120 60 #4a90d9 in flow
-rect#start created in g#flow
-svg> tree
-...
-```
-
-生成的 `.svg` 文件可直接拖进浏览器预览。

@@ -1,0 +1,16 @@
+# Phase 2 插件综合会话：覆盖 dir、stats、box 与 modified-star 树标签
+dir
+init 800 600
+stats
+create g flowchart
+create box n1 120 100 160 60 "处理数据" in flowchart
+create line arrow1 280 130 520 130 black in flowchart
+stats
+tree
+save ../out/flow-plugins.svg
+tree
+set n1 fill #f5a623
+tree
+undo
+tree
+dir

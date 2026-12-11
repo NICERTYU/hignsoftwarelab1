@@ -11,6 +11,9 @@ function collectTestFiles(directory: string): string[] {
   for (const entry of entries) {
     const fullPath = join(directory, entry.name);
     if (entry.isDirectory()) {
+      if (entry.name === '.tmp') {
+        continue;
+      }
       files.push(...collectTestFiles(fullPath));
     } else if (entry.isFile() && entry.name.endsWith('.test.ts')) {
       files.push(fullPath);

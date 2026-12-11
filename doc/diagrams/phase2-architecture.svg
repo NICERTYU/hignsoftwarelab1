@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="620" viewBox="0 0 980 620">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#37474f"/>
+    </marker>
+    <marker id="arrow-dash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6a1b9a"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="620" fill="#ffffff"/>
+  <text x="490" y="30" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="bold" fill="#263238">Lab1 Phase 2 — 微内核与插件式 CLI 模块依赖图（依赖倒置 &amp; 零侵入扩展）</text>
+
+  <!-- Assembly / Host Layer -->
+  <rect x="30" y="48" width="920" height="104" rx="8" fill="#fff8e1" stroke="#f9a825" stroke-width="1.5"/>
+  <text x="46" y="70" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#e65100">装配处（src/main.ts + src/host）</text>
+  <rect x="46" y="84" width="120" height="52" rx="5" fill="#ffffff" stroke="#fb8c00"/>
+  <text x="106" y="107" text-anchor="middle" font-family="monospace" font-size="12" fill="#263238">main.ts</text>
+  <text x="106" y="124" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#546e7a">CliApp</text>
+
+  <rect x="196" y="84" width="180" height="52" rx="5" fill="#ffffff" stroke="#fb8c00"/>
+  <text x="286" y="106" text-anchor="middle" font-family="monospace" font-size="12" fill="#263238">CodeAssembly</text>
+  <text x="286" y="124" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#546e7a">方式 A：代码装配组合根</text>
+
+  <rect x="406" y="84" width="215" height="52" rx="5" fill="#ffffff" stroke="#fb8c00"/>
+  <text x="513" y="106" text-anchor="middle" font-family="monospace" font-size="12" fill="#263238">PluginLoader</text>
+  <text x="513" y="124" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#546e7a">方式 B：配置动态 import（零硬编码）</text>
+
+  <rect x="652" y="84" width="282" height="52" rx="5" fill="#ffffff" stroke="#fb8c00"/>
+  <text x="793" y="106" text-anchor="middle" font-family="monospace" font-size="12" fill="#263238">PluginRegistrar + BuiltinAssembly</text>
+  <text x="793" y="124" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#546e7a">A/B 共用：暂存 / contributes校验 / 失败回滚</text>
+
+  <!-- Microkernel Layer -->
+  <rect x="30" y="182" width="920" height="230" rx="8" fill="#e3f2fd" stroke="#1e88e5" stroke-width="1.5"/>
+  <text x="46" y="204" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#0d47a1">稳定微内核（src/kernel — 零具体图形与命令依赖，零插件导入）</text>
+
+  <rect x="46" y="218" width="205" height="72" rx="5" fill="#ffffff" stroke="#1976d2"/>
+  <text x="148" y="240" text-anchor="middle" font-family="monospace" font-size="12" font-weight="bold" fill="#0d47a1">kernel/cli</text>
+  <text x="148" y="258" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">CommandDispatcher / Repl</text>
+  <text x="148" y="276" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">Tree / Show / Help Formatter</text>
+
+  <rect x="276" y="218" width="190" height="72" rx="5" fill="#ffffff" stroke="#1976d2"/>
+  <text x="371" y="240" text-anchor="middle" font-family="monospace" font-size="12" font-weight="bold" fill="#0d47a1">kernel/editor</text>
+  <text x="371" y="258" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">Editor / EditorApi</text>
+  <text x="371" y="276" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">生命周期事件发布</text>
+
+  <rect x="490" y="218" width="210" height="72" rx="5" fill="#ffffff" stroke="#1976d2"/>
+  <text x="595" y="240" text-anchor="middle" font-family="monospace" font-size="12" font-weight="bold" fill="#0d47a1">kernel/commands</text>
+  <text x="595" y="258" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">EditCommand (Memento) ×10</text>
+  <text x="595" y="276" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">CommandHistory / SetAttribute</text>
+
+  <rect x="724" y="218" width="210" height="72" rx="5" fill="#ffffff" stroke="#1976d2"/>
+  <text x="829" y="240" text-anchor="middle" font-family="monospace" font-size="12" font-weight="bold" fill="#0d47a1">kernel/io</text>
+  <text x="829" y="258" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">XmlParser / SvgParser</text>
+  <text x="829" y="276" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">SvgWriter / FileGateway</text>
+
+  <rect x="46" y="316" width="270" height="80" rx="5" fill="#ffffff" stroke="#0277bd"/>
+  <text x="181" y="338" text-anchor="middle" font-family="monospace" font-size="12" font-weight="bold" fill="#01579b">kernel/registry</text>
+  <text x="181" y="357" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">ShapeFactory / CommandRegistry</text>
+  <text x="181" y="375" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">TreeDecorator / AttributeHandler / EventBus</text>
+
+  <rect x="342" y="316" width="320" height="80" rx="5" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+  <text x="502" y="338" text-anchor="middle" font-family="monospace" font-size="12" font-weight="bold" fill="#1b5e20">kernel/extensions（四大扩展点接口）</text>
+  <text x="502" y="357" text-anchor="middle" font-family="monospace" font-size="11" fill="#1b5e20">ShapeProvider | Command | TreeDecorator</text>
+  <text x="502" y="375" text-anchor="middle" font-family="monospace" font-size="11" fill="#1b5e20">AttributeHandler | PluginContext | Plugin</text>
+
+  <rect x="688" y="316" width="246" height="80" rx="5" fill="#ffffff" stroke="#0277bd"/>
+  <text x="811" y="338" text-anchor="middle" font-family="monospace" font-size="12" font-weight="bold" fill="#01579b">kernel/domain</text>
+  <text x="811" y="357" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">Shape / Container / Canvas / Document</text>
+  <text x="811" y="375" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">CommandError / NumberFormat / TextFormat</text>
+
+  <!-- Plugins Layer -->
+  <rect x="30" y="452" width="920" height="140" rx="8" fill="#f3e5f5" stroke="#8e24aa" stroke-width="1.5"/>
+  <text x="46" y="474" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#4a148c">独立插件层（plugins/* — 仅依赖 kernel/domain 与 kernel/extensions，插件之间零耦合）</text>
+
+  <rect x="46" y="490" width="138" height="84" rx="5" fill="#ffffff" stroke="#8e24aa"/>
+  <text x="115" y="514" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#4a148c">builtin-shapes</text>
+  <text x="115" y="534" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">rect/circle/ellipse</text>
+  <text x="115" y="552" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">line/text/g</text>
+
+  <rect x="196" y="490" width="144" height="84" rx="5" fill="#ffffff" stroke="#8e24aa"/>
+  <text x="268" y="514" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#4a148c">builtin-commands</text>
+  <text x="268" y="534" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">19 条 Phase 1</text>
+  <text x="268" y="552" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">内置 CLI 命令</text>
+
+  <rect x="352" y="490" width="132" height="84" rx="5" fill="#ffffff" stroke="#8e24aa"/>
+  <text x="418" y="514" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#4a148c">command-stats</text>
+  <text x="418" y="534" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">Command 扩展</text>
+  <text x="418" y="552" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">DFS 图形统计</text>
+
+  <rect x="496" y="490" width="146" height="84" rx="5" fill="#ffffff" stroke="#8e24aa"/>
+  <text x="569" y="514" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#4a148c">command-dir</text>
+  <text x="569" y="534" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">DirectoryReader</text>
+  <text x="569" y="552" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">Adapter 模式</text>
+
+  <rect x="654" y="490" width="142" height="84" rx="5" fill="#ffffff" stroke="#8e24aa"/>
+  <text x="725" y="514" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#4a148c">shape-box</text>
+  <text x="725" y="534" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">box + fill/label</text>
+  <text x="725" y="552" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">(box) TreeDecorator</text>
+
+  <rect x="808" y="490" width="126" height="84" rx="5" fill="#ffffff" stroke="#8e24aa"/>
+  <text x="871" y="514" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#4a148c">tree-star</text>
+  <text x="871" y="534" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">modified-star</text>
+  <text x="871" y="552" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#37474f">实例封装状态机</text>
+
+  <!-- Dependency Arrows -->
+  <line x1="166" y1="110" x2="196" y2="110" stroke="#37474f" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <line x1="376" y1="110" x2="406" y2="110" stroke="#37474f" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <line x1="621" y1="110" x2="652" y2="110" stroke="#37474f" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <line x1="793" y1="136" x2="793" y2="180" stroke="#37474f" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="251" y1="254" x2="276" y2="254" stroke="#37474f" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <line x1="466" y1="254" x2="490" y2="254" stroke="#37474f" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <line x1="316" y1="356" x2="342" y2="356" stroke="#37474f" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <line x1="662" y1="356" x2="688" y2="356" stroke="#37474f" stroke-width="1.3" marker-end="url(#arrow)"/>
+
+  <!-- Plugins pointing UP to kernel/extensions & kernel/domain (DIP!) -->
+  <line x1="490" y1="452" x2="490" y2="398" stroke="#6a1b9a" stroke-width="2" marker-end="url(#arrow-dash)"/>
+  <line x1="811" y1="452" x2="811" y2="398" stroke="#6a1b9a" stroke-width="2" marker-end="url(#arrow-dash)"/>
+  <text x="650" y="438" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#6a1b9a">依赖倒置（DIP）：所有插件仅向内实现扩展点接口与使用领域抽象</text>
+</svg>

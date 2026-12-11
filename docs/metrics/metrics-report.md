@@ -9,9 +9,9 @@
 | 类别 | 文件数（`final` → 当前） | 总行数（`final` → 当前 / 增量） | 有效代码行（`final` → 当前 / 增量） | 圈复杂度总和（`final` → 当前 / 增量） | 函数/方法数 |
 |---|---|---|---|---|---|
 | 内核（Kernel） | 46 → 55 | 3560 → 3164 (-396) | 2669 → 2471 (-198) | 638 → 615 (-23) | 301 → 242 |
-| 装配处（Assembly/Host） | 1 → 7 | 19 → 765 (+746) | 12 → 645 (+633) | 1 → 156 (+155) | 0 → 38 |
-| 插件（Plugins） | 0 → 17 | 0 → 1156 (+1156) | 0 → 1018 (+1018) | 0 → 180 (+180) | 0 → 104 |
-| **CLI 合计** | **47 → 79** | **3579 → 5085 (+1506)** | **2681 → 4134 (+1453)** | **639 → 951 (+312)** | **301 → 384** |
+| 装配处（Assembly/Host） | 1 → 7 | 19 → 773 (+754) | 12 → 653 (+641) | 1 → 156 (+155) | 0 → 38 |
+| 插件（Plugins） | 0 → 36 | 0 → 1999 (+1999) | 0 → 1660 (+1660) | 0 → 324 (+324) | 0 → 172 |
+| **CLI 合计** | **47 → 98** | **3579 → 5936 (+2357)** | **2681 → 4784 (+2103)** | **639 → 1095 (+456)** | **301 → 452** |
 
 ## 2. CLI 文件清单与职责（当前版本）
 
@@ -34,9 +34,28 @@
 | 插件 | `plugins/builtin-shapes/src/TextShape.ts` | 103 | 88 | 22 | A `<text>` element: an anchor point plus the text payload. |
 | 插件 | `plugins/builtin-shapes/src/TextShapeProvider.ts` | 27 | 23 | 2 | `ShapeProvider` for `<text>` elements. |
 | 插件 | `plugins/builtin-shapes/src/index.ts` | 17 | 15 | 1 | Module index.ts |
+| 插件 | `plugins/command-dir/src/DirCommand.ts` | 77 | 54 | 13 | `dir` command plugin (**Client** in the Adapter pattern): lists direct |
+| 插件 | `plugins/command-dir/src/DirCommandPlugin.ts` | 62 | 50 | 12 | Plugin registering the `dir` command via the `Command` extension point. |
+| 插件 | `plugins/command-dir/src/DirectoryReadError.ts` | 10 | 8 | 1 | Raised by a `DirectoryReader` implementation when listing a directory fails. |
+| 插件 | `plugins/command-dir/src/DirectoryReader.ts` | 18 | 9 | 1 | Classification of one direct child entry inside a directory. |
+| 插件 | `plugins/command-dir/src/NodeFsDirectoryAdapter.ts` | 52 | 43 | 10 | Adapter pattern **Adapter**: adapts Node.js `node:fs` (`readdirSync` / `Dirent`) |
+| 插件 | `plugins/command-dir/src/index.ts` | 9 | 7 | 1 | Module index.ts |
+| 插件 | `plugins/command-stats/src/StatsCommand.ts` | 48 | 40 | 8 | `stats` command plugin: counts leaf shapes by type (in first-seen DFS order) |
+| 插件 | `plugins/command-stats/src/StatsCommandPlugin.ts` | 20 | 16 | 1 | Plugin registering the `stats` command through the `Command` extension point. |
+| 插件 | `plugins/command-stats/src/index.ts` | 6 | 4 | 1 | Module index.ts |
+| 插件 | `plugins/shape-box/src/BoxFillAttributeHandler.ts` | 36 | 28 | 4 | `AttributeHandler` propagating `set <boxId> fill <color>` to the internal |
+| 插件 | `plugins/shape-box/src/BoxLabelAttributeHandler.ts` | 36 | 28 | 4 | `AttributeHandler` mapping the domain-specific `label` attribute on a `box` |
+| 插件 | `plugins/shape-box/src/BoxShape.ts` | 114 | 78 | 26 | Composite `box` container (`<g id="<id>" data-kind="box">`) owning two |
+| 插件 | `plugins/shape-box/src/BoxShapePlugin.ts` | 35 | 28 | 3 | `@svgframe/plugin-shape-box`: contributes the `box` composite shape, |
+| 插件 | `plugins/shape-box/src/BoxShapeProvider.ts` | 117 | 97 | 21 | `ShapeProvider` for composite `box` shapes (`create box <id> <x> <y> <w> <h> "<label>" ... |
+| 插件 | `plugins/shape-box/src/BoxTypeLabelDecorator.ts` | 23 | 15 | 3 | `TreeDecorator` appending `(box)` to `box` container lines in `tree`. |
+| 插件 | `plugins/shape-box/src/index.ts` | 10 | 8 | 1 | Module index.ts |
+| 插件 | `plugins/tree-star/src/ModifiedStarDecorator.ts` | 137 | 105 | 31 | `modified-star` `TreeDecorator`: appends `*` to lines with unsaved changes. |
+| 插件 | `plugins/tree-star/src/TreeStarPlugin.ts` | 27 | 20 | 2 | Plugin registering the stateful `modified-star` `TreeDecorator` and |
+| 插件 | `plugins/tree-star/src/index.ts` | 6 | 4 | 1 | Module index.ts |
 | 装配处 | `src/host/BuiltinAssembly.ts` | 14 | 9 | 1 | Registers the Phase 1 built-in shapes and built-in commands through the same |
 | 装配处 | `src/host/CliApp.ts` | 118 | 97 | 13 | Parsed CLI startup flags selecting assembly mode. |
-| 装配处 | `src/host/CodeAssembly.ts` | 14 | 7 | 1 | Code-driven plugin assembly root (Assembly Mode A). |
+| 装配处 | `src/host/CodeAssembly.ts` | 22 | 15 | 1 | Code-driven plugin assembly root (Assembly Mode A). |
 | 装配处 | `src/host/DuplicateRegistrationError.ts` | 14 | 11 | 1 | Internal signal thrown during staged activation when an extension name collides. |
 | 装配处 | `src/host/PluginLoader.ts` | 343 | 301 | 90 | Config-driven dynamic plugin loader (Assembly Mode B). |
 | 装配处 | `src/host/PluginRegistrar.ts` | 251 | 218 | 49 | Unified transactional registration and manifest verification pipeline shared |
@@ -109,3 +128,15 @@
 | `vscode-svg-extension/src/SvgOutlineNode.ts` | 50 | 39 | 8 | A single SVG element node produced by `SvgOutlineParser` with exact UTF-16 |
 | `vscode-svg-extension/src/SvgOutlineParser.ts` | 260 | 225 | 61 | Pure TypeScript recursive-descent XML/SVG parser tailored for IDE outline |
 | `vscode-svg-extension/src/extension.ts` | 24 | 14 | 2 | VSCode extension entry point. |
+
+## 4. DeepSeek Harness (dsh) 插件代码统计（独立列出，不计入 CLI 增量）
+
+合计：5 个文件，总行数 573，有效代码行 483，圈复杂度 90。
+
+| 文件路径 | 总行数 | 有效代码行 | 圈复杂度 | 职责 |
+|---|---:|---:|---:|---|
+| `dsh-plugin/src/CheckpointStore.ts` | 171 | 142 | 32 | Memento-based file checkpoint store for safe agent rollback. |
+| `dsh-plugin/src/CordisTypes.ts` | 54 | 38 | 1 | Structural TypeScript interfaces compatible with DeepSeek Harness (`dsh`) |
+| `dsh-plugin/src/GuardCheckpointPlugin.ts` | 181 | 159 | 31 | DeepSeek Harness (Cordis) plugin controller wiring: |
+| `dsh-plugin/src/GuardPolicyEngine.ts` | 135 | 116 | 25 | Rule-based pre-execution guard evaluating agent tool invocations against |
+| `dsh-plugin/src/index.ts` | 32 | 28 | 1 | Standard Cordis plugin entry point invoked by DeepSeek Harness. |

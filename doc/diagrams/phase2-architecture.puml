@@ -1,0 +1,107 @@
+@startuml
+title Lab1 Phase 2 — 微内核与插件式 CLI 模块依赖图
+
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName "PingFang SC, Microsoft YaHei, sans-serif"
+
+package "装配处（Assembly / Host）" as host #FFF8E1 {
+  [src/main.ts]
+  [CliApp]
+  [CodeAssembly (方式 A)]
+  [PluginLoader (方式 B, 零硬编码)]
+  [BuiltinAssembly]
+  [PluginRegistrar (统一暂存/校验/回滚)]
+}
+
+package "微内核（src/kernel）" as kernel #E3F2FD {
+  package "domain（领域抽象）" as k_domain #FFFFFF {
+    [Shape / Container / Canvas / Document]
+    [CommandError / NumberFormat / TextFormat]
+  }
+  package "extensions（四大扩展点接口）" as k_ext #E8F5E9 {
+    [ShapeProvider]
+    [Command]
+    [TreeDecorator]
+    [AttributeHandler]
+    [Plugin / PluginContext / PluginManifest]
+  }
+  package "registry（注册表与事件总线）" as k_reg #FFFFFF {
+    [ShapeFactory / CommandRegistry]
+    [TreeDecoratorRegistry / AttributeHandlerRegistry]
+    [DocumentEventBus / KernelRegistries]
+  }
+  package "commands（命令引擎）" as k_cmd #FFFFFF {
+    [EditCommand + 10 编辑命令]
+    [CommandHistory]
+  }
+  package "io（读写引擎）" as k_io #FFFFFF {
+    [XmlParser / SvgParser / SvgWriter]
+    [FileGateway / FileSystemGateway]
+  }
+  package "editor（应用门面）" as k_editor #FFFFFF {
+    [Editor / EditorApi]
+  }
+  package "cli（表现与调度）" as k_cli #FFFFFF {
+    [CommandLexer / CommandDispatcher]
+    [TreeFormatter / ShowFormatter / HelpFormatter / Repl]
+  }
+}
+
+package "插件层（plugins/*，互不依赖，只依赖 domain + extensions）" as plugins #F3E5F5 {
+  [@svgframe/builtin-shapes\nrect/circle/ellipse/line/text/g] as p_shapes
+  [@svgframe/builtin-commands\n19 条 Phase 1 内置命令] as p_cmds
+  [@svgframe/plugin-command-stats\nstats 命令] as p_stats
+  [@svgframe/plugin-command-dir\ndir 命令 + NodeFsDirectoryAdapter] as p_dir
+  [@svgframe/plugin-shape-box\nbox + fill/label + (box)] as p_box
+  [@svgframe/plugin-tree-star\nmodified-star 状态机标签] as p_star
+}
+
+' 内核内部单向 DAG
+k_ext --> k_domain
+k_reg --> k_domain
+k_reg --> k_ext
+k_cmd --> k_domain
+k_cmd --> k_ext
+k_cmd --> k_reg
+k_io --> k_domain
+k_io --> k_ext
+k_io --> k_reg
+k_editor --> k_cmd
+k_editor --> k_reg
+k_editor ..> k_io : 端口接口
+k_cli --> k_editor : EditorApi
+k_cli --> k_reg
+
+' 装配处依赖关系
+[src/main.ts] --> [CliApp]
+[CliApp] --> [CodeAssembly (方式 A)]
+[CliApp] --> [PluginLoader (方式 B, 零硬编码)]
+[CliApp] --> [BuiltinAssembly]
+[CodeAssembly (方式 A)] --> [PluginRegistrar (统一暂存/校验/回滚)]
+[PluginLoader (方式 B, 零硬编码)] --> [PluginRegistrar (统一暂存/校验/回滚)]
+[BuiltinAssembly] --> [PluginRegistrar (统一暂存/校验/回滚)]
+[PluginRegistrar (统一暂存/校验/回滚)] --> k_reg
+
+' 插件装配与依赖倒置
+[BuiltinAssembly] ..> p_shapes : 注册内置
+[BuiltinAssembly] ..> p_cmds : 注册内置
+[CodeAssembly (方式 A)] ..> p_stats : 静态装配
+[CodeAssembly (方式 A)] ..> p_dir : 静态装配
+[CodeAssembly (方式 A)] ..> p_box : 静态装配
+[CodeAssembly (方式 A)] ..> p_star : 静态装配
+[PluginLoader (方式 B, 零硬编码)] ..> plugins : plugins.config.json 动态 import()
+
+p_shapes --> k_ext
+p_shapes --> k_domain
+p_cmds --> k_ext
+p_cmds --> k_domain
+p_stats --> k_ext
+p_stats --> k_domain
+p_dir --> k_ext
+p_dir --> k_domain
+p_box --> k_ext
+p_box --> k_domain
+p_star --> k_ext
+p_star --> k_domain
+@enduml

@@ -616,6 +616,177 @@
         "functionCount": 0
       },
       {
+        "path": "plugins/command-dir/src/DirCommand.ts",
+        "category": "plugins",
+        "responsibility": "`dir` command plugin (**Client** in the Adapter pattern): lists direct",
+        "totalLines": 77,
+        "codeLines": 54,
+        "cyclomaticComplexity": 13,
+        "functionCount": 5
+      },
+      {
+        "path": "plugins/command-dir/src/DirCommandPlugin.ts",
+        "category": "plugins",
+        "responsibility": "Plugin registering the `dir` command via the `Command` extension point.",
+        "totalLines": 62,
+        "codeLines": 50,
+        "cyclomaticComplexity": 12,
+        "functionCount": 5
+      },
+      {
+        "path": "plugins/command-dir/src/DirectoryReadError.ts",
+        "category": "plugins",
+        "responsibility": "Raised by a `DirectoryReader` implementation when listing a directory fails.",
+        "totalLines": 10,
+        "codeLines": 8,
+        "cyclomaticComplexity": 1,
+        "functionCount": 1
+      },
+      {
+        "path": "plugins/command-dir/src/DirectoryReader.ts",
+        "category": "plugins",
+        "responsibility": "Classification of one direct child entry inside a directory.",
+        "totalLines": 18,
+        "codeLines": 9,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "plugins/command-dir/src/NodeFsDirectoryAdapter.ts",
+        "category": "plugins",
+        "responsibility": "Adapter pattern **Adapter**: adapts Node.js `node:fs` (`readdirSync` / `Dirent`)",
+        "totalLines": 52,
+        "codeLines": 43,
+        "cyclomaticComplexity": 10,
+        "functionCount": 5
+      },
+      {
+        "path": "plugins/command-dir/src/index.ts",
+        "category": "plugins",
+        "responsibility": "Module index.ts",
+        "totalLines": 9,
+        "codeLines": 7,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "plugins/command-stats/src/StatsCommand.ts",
+        "category": "plugins",
+        "responsibility": "`stats` command plugin: counts leaf shapes by type (in first-seen DFS order)",
+        "totalLines": 48,
+        "codeLines": 40,
+        "cyclomaticComplexity": 8,
+        "functionCount": 2
+      },
+      {
+        "path": "plugins/command-stats/src/StatsCommandPlugin.ts",
+        "category": "plugins",
+        "responsibility": "Plugin registering the `stats` command through the `Command` extension point.",
+        "totalLines": 20,
+        "codeLines": 16,
+        "cyclomaticComplexity": 1,
+        "functionCount": 1
+      },
+      {
+        "path": "plugins/command-stats/src/index.ts",
+        "category": "plugins",
+        "responsibility": "Module index.ts",
+        "totalLines": 6,
+        "codeLines": 4,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "plugins/shape-box/src/BoxFillAttributeHandler.ts",
+        "category": "plugins",
+        "responsibility": "`AttributeHandler` propagating `set <boxId> fill <color>` to the internal",
+        "totalLines": 36,
+        "codeLines": 28,
+        "cyclomaticComplexity": 4,
+        "functionCount": 3
+      },
+      {
+        "path": "plugins/shape-box/src/BoxLabelAttributeHandler.ts",
+        "category": "plugins",
+        "responsibility": "`AttributeHandler` mapping the domain-specific `label` attribute on a `box`",
+        "totalLines": 36,
+        "codeLines": 28,
+        "cyclomaticComplexity": 4,
+        "functionCount": 3
+      },
+      {
+        "path": "plugins/shape-box/src/BoxShape.ts",
+        "category": "plugins",
+        "responsibility": "Composite `box` container (`<g id=\"<id>\" data-kind=\"box\">`) owning two",
+        "totalLines": 114,
+        "codeLines": 78,
+        "cyclomaticComplexity": 26,
+        "functionCount": 22
+      },
+      {
+        "path": "plugins/shape-box/src/BoxShapePlugin.ts",
+        "category": "plugins",
+        "responsibility": "`@svgframe/plugin-shape-box`: contributes the `box` composite shape,",
+        "totalLines": 35,
+        "codeLines": 28,
+        "cyclomaticComplexity": 3,
+        "functionCount": 1
+      },
+      {
+        "path": "plugins/shape-box/src/BoxShapeProvider.ts",
+        "category": "plugins",
+        "responsibility": "`ShapeProvider` for composite `box` shapes (`create box <id> <x> <y> <w> <h> \"<label>\" ...",
+        "totalLines": 117,
+        "codeLines": 97,
+        "cyclomaticComplexity": 21,
+        "functionCount": 5
+      },
+      {
+        "path": "plugins/shape-box/src/BoxTypeLabelDecorator.ts",
+        "category": "plugins",
+        "responsibility": "`TreeDecorator` appending `(box)` to `box` container lines in `tree`.",
+        "totalLines": 23,
+        "codeLines": 15,
+        "cyclomaticComplexity": 3,
+        "functionCount": 1
+      },
+      {
+        "path": "plugins/shape-box/src/index.ts",
+        "category": "plugins",
+        "responsibility": "Module index.ts",
+        "totalLines": 10,
+        "codeLines": 8,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "plugins/tree-star/src/ModifiedStarDecorator.ts",
+        "category": "plugins",
+        "responsibility": "`modified-star` `TreeDecorator`: appends `*` to lines with unsaved changes.",
+        "totalLines": 137,
+        "codeLines": 105,
+        "cyclomaticComplexity": 31,
+        "functionCount": 12
+      },
+      {
+        "path": "plugins/tree-star/src/TreeStarPlugin.ts",
+        "category": "plugins",
+        "responsibility": "Plugin registering the stateful `modified-star` `TreeDecorator` and",
+        "totalLines": 27,
+        "codeLines": 20,
+        "cyclomaticComplexity": 2,
+        "functionCount": 2
+      },
+      {
+        "path": "plugins/tree-star/src/index.ts",
+        "category": "plugins",
+        "responsibility": "Module index.ts",
+        "totalLines": 6,
+        "codeLines": 4,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
         "path": "src/host/BuiltinAssembly.ts",
         "category": "assembly",
         "responsibility": "Registers the Phase 1 built-in shapes and built-in commands through the same",
@@ -637,8 +808,8 @@
         "path": "src/host/CodeAssembly.ts",
         "category": "assembly",
         "responsibility": "Code-driven plugin assembly root (Assembly Mode A).",
-        "totalLines": 14,
-        "codeLines": 7,
+        "totalLines": 22,
+        "codeLines": 15,
         "cyclomaticComplexity": 1,
         "functionCount": 1
       },
@@ -1230,7 +1401,53 @@
         "functionCount": 2
       }
     ],
-    "dshFiles": [],
+    "dshFiles": [
+      {
+        "path": "dsh-plugin/src/CheckpointStore.ts",
+        "category": "dsh",
+        "responsibility": "Memento-based file checkpoint store for safe agent rollback.",
+        "totalLines": 171,
+        "codeLines": 142,
+        "cyclomaticComplexity": 32,
+        "functionCount": 10
+      },
+      {
+        "path": "dsh-plugin/src/CordisTypes.ts",
+        "category": "dsh",
+        "responsibility": "Structural TypeScript interfaces compatible with DeepSeek Harness (`dsh`)",
+        "totalLines": 54,
+        "codeLines": 38,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "dsh-plugin/src/GuardCheckpointPlugin.ts",
+        "category": "dsh",
+        "responsibility": "DeepSeek Harness (Cordis) plugin controller wiring:",
+        "totalLines": 181,
+        "codeLines": 159,
+        "cyclomaticComplexity": 31,
+        "functionCount": 15
+      },
+      {
+        "path": "dsh-plugin/src/GuardPolicyEngine.ts",
+        "category": "dsh",
+        "responsibility": "Rule-based pre-execution guard evaluating agent tool invocations against",
+        "totalLines": 135,
+        "codeLines": 116,
+        "cyclomaticComplexity": 25,
+        "functionCount": 9
+      },
+      {
+        "path": "dsh-plugin/src/index.ts",
+        "category": "dsh",
+        "responsibility": "Standard Cordis plugin entry point invoked by DeepSeek Harness.",
+        "totalLines": 32,
+        "codeLines": 28,
+        "cyclomaticComplexity": 1,
+        "functionCount": 1
+      }
+    ],
     "cliByCategory": {
       "kernel": {
         "files": 55,
@@ -1241,25 +1458,25 @@
       },
       "assembly": {
         "files": 7,
-        "totalLines": 765,
-        "codeLines": 645,
+        "totalLines": 773,
+        "codeLines": 653,
         "cyclomaticComplexity": 156,
         "functionCount": 38
       },
       "plugins": {
-        "files": 17,
-        "totalLines": 1156,
-        "codeLines": 1018,
-        "cyclomaticComplexity": 180,
-        "functionCount": 104
+        "files": 36,
+        "totalLines": 1999,
+        "codeLines": 1660,
+        "cyclomaticComplexity": 324,
+        "functionCount": 172
       }
     },
     "cliTotal": {
-      "files": 79,
-      "totalLines": 5085,
-      "codeLines": 4134,
-      "cyclomaticComplexity": 951,
-      "functionCount": 384
+      "files": 98,
+      "totalLines": 5936,
+      "codeLines": 4784,
+      "cyclomaticComplexity": 1095,
+      "functionCount": 452
     }
   }
 }
