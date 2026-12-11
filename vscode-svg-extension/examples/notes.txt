@@ -1,0 +1,1 @@
+This plain text file should NOT receive the [] badge in VSCode Explorer.

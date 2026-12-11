@@ -1,0 +1,30 @@
+{
+  "name": "svg-outline-badge",
+  "displayName": "SVG Badge & Outline",
+  "description": "Displays [] badge on .svg files in Explorer and provides native Outline hierarchy navigation for SVG documents.",
+  "version": "0.1.0",
+  "publisher": "lab1-phase2",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onLanguage:xml"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {},
+  "scripts": {
+    "build": "tsc -p ./",
+    "typecheck": "tsc -p ./ --noEmit",
+    "test": "node test/extension.test.mts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.9.3"
+  }
+}
