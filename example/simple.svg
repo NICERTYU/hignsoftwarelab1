@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200">
+  <rect id="bg" x="0" y="0" width="400" height="200" fill="#f8f9fa"/>
+  <g id="card">
+    <rect id="frame" x="40" y="30" width="320" height="140" fill="#ffffff" stroke="#333333"/>
+    <text x="140" y="105">无 id 文本节点示例</text>
+  </g>
+</svg>

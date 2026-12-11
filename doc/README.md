@@ -225,23 +225,36 @@ VSCode Host (控制反转宿主)                          svg-outline-badge 插�
 | `SvgParser` / `Document` / `Shape` 层次 | **不可复用** | ① `SvgParser` 面向受限 CLI 编辑器，只接受注册表内的图形并拒绝标准 SVG 常见元素（如 `<path>`、`<defs>`、`<polygon>`、`<style>`），而 IDE 大纲必须无损展示任意合法 SVG 标签；② `SvgParser` 会为无 `id` 元素自动分配伪 `id`（如 `rect1`），违背 A.2「无 `id` 仅显示标签名」的要求；③ `Document`/`Shape` 面向几何变换，不包含源码位置信息。 |
 | `TreeFormatter` 遍历逻辑 | **DFS 骨架思路同构，代码不直接复用** | 两者均为前序深度优先遍历构建层级结构，但输出载体完全不同（CLI 输出带缩进对齐的文本行，VSCode 输出带嵌套 `children` 与 `Range` 的 `vscode.DocumentSymbol[]` 对象树）。 |
 
-### 6.4 安装、编译、测试与实机验证步骤
+### 6.4 安装、编译、测试与实机运行演示
 
-详见 [`vscode-svg-extension/README.md`](../vscode-svg-extension/README.md)：
+完整的第一部分独立报告见 [`../docs/part1-vscode-extension.md`](../docs/part1-vscode-extension.md)，扩展启动说明见 [`vscode-svg-extension/README.md`](../vscode-svg-extension/README.md)。
 
 ```bash
 cd vscode-svg-extension
 npm install
 npm run typecheck && npm run build && npm test   # 6/6 单元测试通过（嵌套分组、无id、编辑更新、不完整XML、BOM、目录排除）
+npx @vscode/vsce package --allow-missing-repository --no-dependencies
+code --install-extension svg-outline-badge-0.1.0.vsix --force
+code ../example
 ```
 
-在本地 VSCode 中启动 Extension Development Host 验证并截图：
+**实机运行截图（已安装 `lab1-phase2.svg-outline-badge` 并打开 [`example/`](../example/) 验证）**：
 
-```bash
-code --extensionDevelopmentPath="$(pwd)/vscode-svg-extension" "$(pwd)/vscode-svg-extension/examples"
-```
+![A.1 Explorer 中 .svg 文件显示 [] 标记](../docs/images/vscode-svg-badge.png)
 
-> 截图存放约定：`docs/images/vscode-svg-badge.png`（Explorer 中 `flowchart.svg` 与 `folder.svg/inner.svg` 显示 `[]`，`notes.txt` 与目录 `folder.svg` 无标记）与 `docs/images/vscode-svg-outline.png`（打开 `flowchart.svg` 展开原生 Outline 视图点击 `rect#start` 定位至第 5 行）。
+*图 6.1（A.1 文件标记）：`flowchart.svg`、`simple.svg`、`dir-named.svg/inside.svg` 右侧显示 `[]`；普通文本 `notes.txt` 与同名目录 `dir-named.svg` 不加标记。*
+
+![A.2 SVG 原生大纲与点击定位源码](../docs/images/vscode-svg-outline.png)
+
+*图 6.2（A.2 大纲与源码定位）：`simple.svg` 在大纲视图呈现嵌套层级 `svg` → `rect#bg`、`g#card`（`rect#frame`、`text`）；选中无 `id` 的 `text` 节点后右侧精准高亮定位到第 5 行源码。*
+
+![A.2 编辑实时更新：删除 id 刷新为 ellipse](../docs/images/vscode-svg-outline-edit-before.png)
+
+![A.2 编辑实时更新：添加 id 刷新为 ellipse#badge-dot](../docs/images/vscode-svg-outline-edit-after.png)
+
+*图 6.3–6.4（A.2 编辑实时更新）：在 `inside.svg` 中删除/补回第 3 行 `<ellipse>` 的 `id="badge-dot"` 属性时，大纲节点在 `ellipse` 与 `ellipse#badge-dot` 之间即时刷新。*
+
+> **实机调试经验记录**：若本机已安装接管 `.svg` 的自定义 Webview 预览插件（如 `cweijan.vscode-office` 的 Office Viewer），VSCode 会将 `.svg` 作为 Webview 而非 `TextDocument` 打开，导致原生大纲不调用 `DocumentSymbolProvider`。在 [`example/.vscode/settings.json`](../example/.vscode/settings.json) 配置 `"workbench.editorAssociations": { "*.svg": "default" }` 后即可默认以原生文本编辑器打开并正常呈现大纲。
 
 ---
 

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120">
+  <g id="nested-group">
+    <ellipse id="badge-dot" cx="120" cy="60" rx="80" ry="35" fill="#50e3c2"/>
+    <text x="95" y="65">子目录内的 SVG</text>
+  </g>
+</svg>
