@@ -175,16 +175,26 @@ test('modified-star + (box) coexistence: matches §5 tree format regardless of r
   }
 });
 
-test('modified-star (Mode B config loading via ./plugins/tree-star)', async () => {
-  const runtime = await new CliApp().createRuntime({
+test('modified-star (Mode A vs Mode B byte-identical coexistence with box)', async () => {
+  const runtimeA = await new CliApp().createRuntime({});
+  const runtimeB = await new CliApp().createRuntime({
     configPath: join(REPO_ROOT, 'plugins.config.json'),
   });
-  assertEquals(runtime.startupErrors, []);
-  runtime.dispatcher.dispatch(['init', '400', '200']);
-  assertEquals(runtime.dispatcher.dispatch(['tree']), 'svg (400x200)');
-  runtime.dispatcher.dispatch(['create', 'rect', 'r1', '0', '0', '10', '10']);
-  assertEquals(
-    runtime.dispatcher.dispatch(['tree']),
-    'svg (400x200) *\n└── rect#r1  x=0 y=0 w=10 h=10 *',
-  );
+  assertEquals(runtimeA.startupErrors, []);
+  assertEquals(runtimeB.startupErrors, []);
+
+  const steps = [
+    ['init', '800', '600'],
+    ['create', 'g', 'flowchart'],
+    ['create', 'box', 'n1', '120', '100', '160', '60', '开始', 'in', 'flowchart'],
+    ['tree'],
+    ['set', 'n1', 'fill', '#f5a623'],
+    ['tree'],
+    ['undo'],
+    ['tree'],
+  ];
+
+  const outA = steps.map((tokens) => runtimeA.dispatcher.dispatch(tokens)).join('\n');
+  const outB = steps.map((tokens) => runtimeB.dispatcher.dispatch(tokens)).join('\n');
+  assertEqual(outA, outB);
 });

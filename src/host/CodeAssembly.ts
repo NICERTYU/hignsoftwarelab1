@@ -1,6 +1,7 @@
 import { DirCommandPlugin } from '../../plugins/command-dir/src/DirCommandPlugin.ts';
 import { StatsCommandPlugin } from '../../plugins/command-stats/src/StatsCommandPlugin.ts';
 import { BoxShapePlugin } from '../../plugins/shape-box/src/BoxShapePlugin.ts';
+import { TreeStarPlugin } from '../../plugins/tree-star/src/TreeStarPlugin.ts';
 import { BuiltinAssembly } from './BuiltinAssembly.ts';
 import type { PluginRegistrar } from './PluginRegistrar.ts';
 
@@ -16,5 +17,6 @@ export class CodeAssembly {
     registrar.registerPlugin(new StatsCommandPlugin(), StatsCommandPlugin.MANIFEST);
     registrar.registerPlugin(new DirCommandPlugin(), DirCommandPlugin.MANIFEST);
     registrar.registerPlugin(new BoxShapePlugin(), BoxShapePlugin.MANIFEST);
+    registrar.registerPlugin(new TreeStarPlugin(), TreeStarPlugin.MANIFEST);
   }
 }
