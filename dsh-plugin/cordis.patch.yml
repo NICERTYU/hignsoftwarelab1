@@ -1,0 +1,24 @@
+# Cordis runtime patch for DeepSeek Harness (dsh)
+# Install via: dsh plugin --profile web add dsh-guard-checkpoint
+plugins:
+  dsh-guard-checkpoint:
+    workspaceRoot: "."
+    maxCheckpoints: 30
+    autoCheckpointTools:
+      - write_file
+      - edit_file
+      - delete_file
+      - run_command
+      - bash
+    blockedCommandPatterns:
+      - "\\brm\\s+-[a-zA-Z]*r[a-zA-Z]*f[a-zA-Z]*\\s+(/|~|\\*)"
+      - "\\bgit\\s+push\\s+[^\\n]*(--force|-f)\\b"
+      - "\\bgit\\s+reset\\s+--hard\\b"
+      - "\\bcurl\\b[^|\\n]*\\|\\s*(sh|bash)\\b"
+    confirmCommandPatterns:
+      - "\\brm\\s+-r"
+      - "\\bchmod\\s+-R\\b"
+    protectedPathPatterns:
+      - "(^|/)\\.env(\\.|$)"
+      - "\\.(pem|key|p12)$"
+      - "(^|/)\\.git/config$"

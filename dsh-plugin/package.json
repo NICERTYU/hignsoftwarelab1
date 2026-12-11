@@ -1,0 +1,27 @@
+{
+  "name": "dsh-guard-checkpoint",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness (DSH) Cordis plugin providing pre-execution safety guards and Memento file checkpoints with one-step rollback.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "cordis",
+    "agent-safety",
+    "checkpoint",
+    "rollback"
+  ],
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node test/guard-checkpoint.test.ts"
+  }
+}
