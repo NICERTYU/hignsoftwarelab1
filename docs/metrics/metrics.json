@@ -460,7 +460,7 @@
     }
   },
   "target": {
-    "ref": "WORKTREE",
+    "ref": "HEAD",
     "cliFiles": [
       {
         "path": "plugins/builtin-commands/src/BuiltinCommand.ts",

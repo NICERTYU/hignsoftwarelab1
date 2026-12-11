@@ -1,7 +1,7 @@
 # CLI 插件式重构代码指标报告（自动生成）
 
 > 本报告由 `scripts/generate-metrics.ts` 从 Git 历史与 TypeScript AST 自动生成，禁止手工修改。
-> 对比基线：`final`（Phase 1） vs `WORKTREE`（Phase 2）。
+> 对比基线：`final`（Phase 1） vs `HEAD`（Phase 2）。
 > 统计范围：仅 CLI 生产代码（排除 `node_modules/`、`dist/`、`out/`、`test/`）；VSCode 扩展与 DSH 插件单独列出，不混入 CLI 重构增量。
 
 ## 1. CLI 代码行数与圈复杂度对比（按「内核 / 装配处 / 插件」拆分）
