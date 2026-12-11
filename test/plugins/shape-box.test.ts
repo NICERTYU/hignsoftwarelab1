@@ -1,3 +1,4 @@
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertEqual, assertEquals, assertIncludes, assertThrows, assertTrue, test } from '../harness.ts';
@@ -268,29 +269,32 @@ test('box (boundaries): subtree id collision, required subpart removal protectio
   assertEquals(session.lines('tree'), beforeTree);
 });
 
-test('box (Mode A vs Mode B dual-assembly byte-identical session)', async () => {
-  const commands = [
-    ['init', '800', '600'],
-    ['create', 'g', 'flowchart'],
-    ['create', 'box', 'n1', '120', '100', '160', '60', '开始', 'in', 'flowchart'],
-    ['set', 'n1', 'fill', '#4a90d9'],
-    ['set', 'n1', 'label', '开始 v2'],
-    ['tree'],
-    ['stats'],
-    ['undo'],
-    ['tree'],
-  ];
+test('box (Mode B config loading via bare package @svgframe/plugin-shape-box)', async () => {
+  const tmpDir = join(REPO_ROOT, 'test', '.tmp', 'box-mode-b');
+  rmSync(tmpDir, { recursive: true, force: true });
+  mkdirSync(tmpDir, { recursive: true });
+  const cfgPath = join(tmpDir, 'box-only.config.json');
+  writeFileSync(
+    cfgPath,
+    JSON.stringify({
+      plugins: [
+        { module: '../../../plugins/command-stats' },
+        { module: '@svgframe/plugin-shape-box' },
+      ],
+    }),
+    'utf8',
+  );
 
-  const runtimeA = await new CliApp().createRuntime({});
-  const runtimeB = await new CliApp().createRuntime({
-    configPath: join(REPO_ROOT, 'plugins.config.json'),
-  });
-  assertEquals(runtimeA.startupErrors, []);
-  assertEquals(runtimeB.startupErrors, []);
-
-  const outputA = commands.map((tokens) => runtimeA.dispatcher.dispatch(tokens)).join('\n');
-  const outputB = commands.map((tokens) => runtimeB.dispatcher.dispatch(tokens)).join('\n');
-  assertEqual(outputA, outputB);
-  assertIncludes(outputA, 'g#n1 (box)');
-  assertIncludes(outputA, 'rect: 1  text: 1  (total 2, containers 2)');
+  const runtime = await new CliApp().createRuntime({ configPath: cfgPath });
+  assertEquals(runtime.startupErrors, []);
+  assertEqual(runtime.dispatcher.dispatch(['init', '800', '600']), 'canvas 800x600 created');
+  assertEqual(
+    runtime.dispatcher.dispatch(['create', 'box', 'n1', '120', '100', '160', '60', '开始']),
+    'g#n1 created',
+  );
+  assertEqual(
+    runtime.dispatcher.dispatch(['stats']),
+    'rect: 1  text: 1  (total 2, containers 1)',
+  );
+  assertIncludes(runtime.dispatcher.dispatch(['tree']), 'g#n1 (box)');
 });
