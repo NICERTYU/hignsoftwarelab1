@@ -1,3 +1,5 @@
+import { DirCommandPlugin } from '../../plugins/command-dir/src/DirCommandPlugin.ts';
+import { StatsCommandPlugin } from '../../plugins/command-stats/src/StatsCommandPlugin.ts';
 import { BuiltinAssembly } from './BuiltinAssembly.ts';
 import type { PluginRegistrar } from './PluginRegistrar.ts';
 
@@ -10,5 +12,7 @@ import type { PluginRegistrar } from './PluginRegistrar.ts';
 export class CodeAssembly {
   static assemble(registrar: PluginRegistrar): void {
     BuiltinAssembly.registerBuiltins(registrar);
+    registrar.registerPlugin(new StatsCommandPlugin(), StatsCommandPlugin.MANIFEST);
+    registrar.registerPlugin(new DirCommandPlugin(), DirCommandPlugin.MANIFEST);
   }
 }

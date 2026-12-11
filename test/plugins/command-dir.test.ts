@@ -186,12 +186,32 @@ test('dir (integration): works before init/read, never mutates document or undo/
   assertEquals(failSession.lines('dir'), ['error: cannot read directory: /bad/path']);
   assertEquals(failSession.lines('undo'), ['rect#r1 removed']);
 
-  // Mode B config loading uses the exact same command & NodeFsDirectoryAdapter
-  const runtime = await new CliApp().createRuntime({
-    configPath: join(REPO_ROOT, 'plugins.config.json'),
-  });
-  assertEqual(runtime.startupErrors.length, 0);
-  const dirOutput = runtime.dispatcher.dispatch(['dir']);
-  assertIncludes(dirOutput, '[DIR]  plugins');
-  assertIncludes(dirOutput, '[FILE]  package.json');
+  // Mode A (CodeAssembly) vs Mode B (PluginLoader) byte-identical output on the same fixed directory
+  const fixedDir = join(TMP_ROOT, 'dual-assembly-dir');
+  rmSync(fixedDir, { recursive: true, force: true });
+  mkdirSync(join(fixedDir, 'alpha-dir'), { recursive: true });
+  writeFileSync(join(fixedDir, 'zeta.svg'), '<svg/>', 'utf8');
+  writeFileSync(join(fixedDir, '.dotfile'), 'x', 'utf8');
+
+  const prevCwd = process.cwd();
+  try {
+    process.chdir(fixedDir);
+    const runtimeA = await new CliApp().createRuntime({});
+    const runtimeB = await new CliApp().createRuntime({
+      configPath: join(REPO_ROOT, 'plugins.config.json'),
+    });
+    assertEqual(runtimeA.startupErrors.length, 0);
+    assertEqual(runtimeB.startupErrors.length, 0);
+
+    const outA = runtimeA.dispatcher.dispatch(['dir']);
+    const outB = runtimeB.dispatcher.dispatch(['dir']);
+    assertEqual(outA, outB);
+    assertEquals(outA.split('\n'), [
+      '[DIR]  alpha-dir',
+      '[FILE]  .dotfile',
+      '[FILE]  zeta.svg',
+    ]);
+  } finally {
+    process.chdir(prevCwd);
+  }
 });
