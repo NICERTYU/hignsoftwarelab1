@@ -1,6 +1,6 @@
 import { assertEqual, assertEquals, assertThrows, assertTrue, test } from '../harness.ts';
-import { XmlElement } from '../../src/io/XmlElement.ts';
-import { XmlParser } from '../../src/io/XmlParser.ts';
+import { XmlElement } from '../../src/kernel/io/XmlElement.ts';
+import { XmlParser } from '../../src/kernel/io/XmlParser.ts';
 
 /** Reads a child element, failing the test when the child is missing. */
 function childAt(element: XmlElement, index: number): XmlElement {

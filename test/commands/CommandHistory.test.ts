@@ -1,6 +1,6 @@
-import { CommandHistory } from '../../src/commands/CommandHistory.ts';
-import { DeleteCommand } from '../../src/commands/DeleteCommand.ts';
-import { MoveCommand } from '../../src/commands/MoveCommand.ts';
+import { CommandHistory } from '../../src/kernel/commands/CommandHistory.ts';
+import { DeleteCommand } from '../../src/kernel/commands/DeleteCommand.ts';
+import { MoveCommand } from '../../src/kernel/commands/MoveCommand.ts';
 import { assertEquals, assertThrows, test } from '../harness.ts';
 import { addShape, childIds, createDocument } from '../support/fixtures.ts';
 import { TestHost } from '../support/TestHost.ts';

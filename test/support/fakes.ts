@@ -1,10 +1,10 @@
-import { CommandError } from '../../src/domain/CommandError.ts';
-import type { Document } from '../../src/domain/Document.ts';
-import { FileAccessError } from '../../src/io/FileAccessError.ts';
-import type { FileGateway } from '../../src/io/FileGateway.ts';
-import type { ParsedSvg } from '../../src/io/ParsedSvg.ts';
-import type { SvgParserPort } from '../../src/io/SvgParserPort.ts';
-import type { SvgWriterPort } from '../../src/io/SvgWriterPort.ts';
+import { CommandError } from '../../src/kernel/domain/CommandError.ts';
+import type { Document } from '../../src/kernel/domain/Document.ts';
+import { FileAccessError } from '../../src/kernel/io/FileAccessError.ts';
+import type { FileGateway } from '../../src/kernel/io/FileGateway.ts';
+import type { ParsedSvg } from '../../src/kernel/io/ParsedSvg.ts';
+import type { SvgParserPort } from '../../src/kernel/io/SvgParserPort.ts';
+import type { SvgWriterPort } from '../../src/kernel/io/SvgWriterPort.ts';
 
 /**
  * In-memory stand-ins for the three io ports, so editor tests never touch the

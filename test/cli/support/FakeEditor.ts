@@ -1,7 +1,7 @@
-import { CommandError } from '../../../src/domain/CommandError.ts';
-import { Document } from '../../../src/domain/Document.ts';
-import { NumberFormat } from '../../../src/domain/NumberFormat.ts';
-import type { EditorApi } from '../../../src/editor/EditorApi.ts';
+import { CommandError } from '../../../src/kernel/domain/CommandError.ts';
+import { Document } from '../../../src/kernel/domain/Document.ts';
+import { NumberFormat } from '../../../src/kernel/domain/NumberFormat.ts';
+import type { EditorApi } from '../../../src/kernel/editor/EditorApi.ts';
 
 /**
  * An in-memory `EditorApi` stand-in for CLI tests.

@@ -1,5 +1,5 @@
 import { assertEqual, assertEquals, assertTrue, test } from '../harness.ts';
-import type { Container } from '../../src/domain/Container.ts';
+import type { Container } from '../../src/kernel/domain/Container.ts';
 import { TestSession } from './support/TestSession.ts';
 import type { ScriptLine } from './support/TestSession.ts';
 

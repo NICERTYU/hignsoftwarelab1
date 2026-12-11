@@ -1,22 +1,17 @@
-import { CommandDispatcher } from '../../../src/cli/CommandDispatcher.ts';
-import { CommandLexer } from '../../../src/cli/CommandLexer.ts';
-import { CommandError } from '../../../src/domain/CommandError.ts';
-import type { Document } from '../../../src/domain/Document.ts';
-import { ShapeFactory } from '../../../src/domain/ShapeFactory.ts';
-import { Editor } from '../../../src/editor/Editor.ts';
-import { FileAccessError } from '../../../src/io/FileAccessError.ts';
-import type { FileGateway } from '../../../src/io/FileGateway.ts';
-import { SvgParser } from '../../../src/io/SvgParser.ts';
-import { SvgWriter } from '../../../src/io/SvgWriter.ts';
+import { CommandDispatcher } from '../../../src/kernel/cli/CommandDispatcher.ts';
+import { CommandLexer } from '../../../src/kernel/cli/CommandLexer.ts';
+import { CommandError } from '../../../src/kernel/domain/CommandError.ts';
+import type { Document } from '../../../src/kernel/domain/Document.ts';
+import { Editor } from '../../../src/kernel/editor/Editor.ts';
+import { FileAccessError } from '../../../src/kernel/io/FileAccessError.ts';
+import type { FileGateway } from '../../../src/kernel/io/FileGateway.ts';
+import { SvgParser } from '../../../src/kernel/io/SvgParser.ts';
+import { SvgWriter } from '../../../src/kernel/io/SvgWriter.ts';
+import type { KernelRegistries } from '../../../src/kernel/registry/KernelRegistries.ts';
 import { assertEquals } from '../../harness.ts';
+import { createBuiltinRegistries } from '../../support/builtinTestRegistries.ts';
 
-/**
- * In-memory `FileGateway` for the end-to-end integration tests.
- *
- * The whole application stack (ShapeFactory -> SvgParser -> SvgWriter ->
- * Editor -> CommandDispatcher/CommandLexer) is real; only the file system is
- * replaced, so the tests never need a child process or a temporary file.
- */
+/** In-memory `FileGateway` for end-to-end integration tests. */
 export class InMemoryFileGateway implements FileGateway {
   readonly files = new Map<string, string>();
   readonly writes: string[] = [];
@@ -43,45 +38,44 @@ export class InMemoryFileGateway implements FileGateway {
   }
 }
 
-/** One executed transcript line plus exactly what the CLI layer would print. */
 export interface CommandRun {
   readonly line: string;
   readonly tokens: readonly string[];
-  /** Printed text; `''` for blank lines, comments and silent display gaps. */
   readonly text: string;
-  /** Printed lines; `[]` when nothing is printed. */
   readonly lines: readonly string[];
 }
 
-/** One `[input line, expected printed lines]` pair of a transcript replay. */
 export type ScriptLine = readonly [line: string, expected: readonly string[]];
 
 /**
- * Drives the real application stack in-process, exactly like the REPL does:
- * `CommandLexer.tokenize` -> `CommandDispatcher.dispatch` -> real `Editor`,
- * with the real `SvgParser`/`SvgWriter`/`ShapeFactory` and an in-memory
- * `FileGateway`. Command errors are rendered as `error: <message>` on stdout,
- * matching `Repl`.
+ * Drives the real application stack in-process using built-in registries
+ * (or custom pre-wired registries with optional plugins).
  */
 export class TestSession {
   readonly gateway = new InMemoryFileGateway();
+  readonly registries: KernelRegistries;
   readonly editor: Editor;
   readonly lexer = new CommandLexer();
   readonly dispatcher: CommandDispatcher;
   readonly runs: CommandRun[] = [];
 
-  constructor() {
-    const shapeFactory = ShapeFactory.builtin();
+  constructor(registries: KernelRegistries = createBuiltinRegistries()) {
+    this.registries = registries;
     this.editor = new Editor({
-      shapeFactory,
-      svgParser: new SvgParser(shapeFactory),
+      shapeFactory: registries.shapeFactory,
+      svgParser: new SvgParser(registries.shapeFactory),
       svgWriter: new SvgWriter(),
       fileGateway: this.gateway,
+      attributeHandlers: registries.attributeHandlers,
+      eventBus: registries.eventBus,
     });
-    this.dispatcher = new CommandDispatcher(this.editor);
+    this.dispatcher = new CommandDispatcher(
+      this.editor,
+      registries.commands,
+      registries.treeDecorators,
+    );
   }
 
-  /** Executes one line exactly like `Repl` and records the printed text. */
   run(line: string): string {
     const tokens = this.lexer.tokenize(line);
     let text = '';
@@ -106,23 +100,17 @@ export class TestSession {
     return text;
   }
 
-  /** Executes one line and returns its printed lines (empty when silent). */
   lines(line: string): readonly string[] {
     const text = this.run(line);
     return text.length === 0 ? [] : text.split('\n');
   }
 
-  /**
-   * Replays a whole transcript: every line is executed in order and its exact
-   * printed output is compared with the expected lines.
-   */
   replay(script: readonly ScriptLine[]): void {
     for (const [line, expected] of script) {
       assertEquals(this.lines(line), expected, `transcript line: ${line}`);
     }
   }
 
-  /** Executes a script and returns every printed line of every command. */
   runAll(lines: readonly string[]): string[] {
     const printed: string[] = [];
     for (const line of lines) {
@@ -131,7 +119,6 @@ export class TestSession {
     return printed;
   }
 
-  /** All printed output produced so far, one entry per printed line. */
   get outputLines(): string[] {
     return this.runs.flatMap((run) => [...run.lines]);
   }
@@ -140,12 +127,10 @@ export class TestSession {
     return this.outputLines.join('\n');
   }
 
-  /** Current document (fails loudly when a test forgot to init/read). */
   document(): Document {
     return this.editor.requireDocument();
   }
 
-  /** Contents the editor wrote for `path`, or a test failure when absent. */
   savedText(path: string): string {
     const contents = this.gateway.files.get(path);
     if (contents === undefined) {
@@ -154,7 +139,6 @@ export class TestSession {
     return contents;
   }
 
-  /** Seeds the in-memory file system with a file the editor can `read`. */
   seedFile(path: string, contents: string): void {
     this.gateway.files.set(path, contents);
   }

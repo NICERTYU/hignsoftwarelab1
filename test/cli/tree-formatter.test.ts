@@ -1,6 +1,6 @@
 import { assertEquals, test } from '../harness.ts';
-import { TreeFormatter } from '../../src/cli/TreeFormatter.ts';
-import { Document } from '../../src/domain/Document.ts';
+import { TreeFormatter } from '../../src/kernel/cli/TreeFormatter.ts';
+import { Document } from '../../src/kernel/domain/Document.ts';
 import { buildFlowchartDocument, buildSampleDocument } from './support/sampleDocument.ts';
 
 const formatter = new TreeFormatter();

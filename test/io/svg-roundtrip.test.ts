@@ -2,13 +2,13 @@ import { readFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertEqual, assertEquals, test } from '../harness.ts';
-import type { Container } from '../../src/domain/Container.ts';
-import { Document } from '../../src/domain/Document.ts';
-import { ShapeFactory } from '../../src/domain/ShapeFactory.ts';
-import type { Shape } from '../../src/domain/Shape.ts';
-import { FileSystemGateway } from '../../src/io/FileSystemGateway.ts';
-import { SvgParser } from '../../src/io/SvgParser.ts';
-import { SvgWriter } from '../../src/io/SvgWriter.ts';
+import type { Container } from '../../src/kernel/domain/Container.ts';
+import { Document } from '../../src/kernel/domain/Document.ts';
+import { createBuiltinShapeFactory } from '../support/builtinTestRegistries.ts';
+import type { Shape } from '../../src/kernel/domain/Shape.ts';
+import { FileSystemGateway } from '../../src/kernel/io/FileSystemGateway.ts';
+import { SvgParser } from '../../src/kernel/io/SvgParser.ts';
+import { SvgWriter } from '../../src/kernel/io/SvgWriter.ts';
 
 const OTHER_SVG = fileURLToPath(new URL('../../examples/other.svg', import.meta.url));
 const tempRoot = fileURLToPath(new URL('../.tmp/io/', import.meta.url));
@@ -27,7 +27,7 @@ const OTHER_SVG_WRITTEN =
   '</svg>\n';
 
 function buildDocument(): Document {
-  const factory = ShapeFactory.builtin();
+  const factory = createBuiltinShapeFactory();
   const document = new Document(400, 200);
 
   const flow = factory.create('g', 'flow', []).shape;
@@ -64,13 +64,13 @@ function summarize(shape: Shape): string {
 }
 
 test('read(other.svg) -> save matches the hand-written canonical SVG', () => {
-  const factory = ShapeFactory.builtin();
+  const factory = createBuiltinShapeFactory();
   const parsed = new SvgParser(factory).parse(readFileSync(OTHER_SVG, 'utf8'), 'other.svg');
   assertEquals(new SvgWriter().serialize(parsed.document), OTHER_SVG_WRITTEN);
 });
 
 test('save -> read -> save of other.svg is stable (ids already assigned)', () => {
-  const parser = new SvgParser(ShapeFactory.builtin());
+  const parser = new SvgParser(createBuiltinShapeFactory());
   const writer = new SvgWriter();
   const firstParse = parser.parse(readFileSync(OTHER_SVG, 'utf8'), 'other.svg');
   const firstSave = writer.serialize(firstParse.document);
@@ -81,7 +81,7 @@ test('save -> read -> save of other.svg is stable (ids already assigned)', () =>
 });
 
 test('a document built through the factory survives save -> read -> save byte for byte', () => {
-  const parser = new SvgParser(ShapeFactory.builtin());
+  const parser = new SvgParser(createBuiltinShapeFactory());
   const writer = new SvgWriter();
   const document = buildDocument();
   const saved = writer.serialize(document);
@@ -99,7 +99,7 @@ test('a document built through the factory survives save -> read -> save byte fo
 });
 
 test('text entities and escaping survive a full round trip', () => {
-  const factory = ShapeFactory.builtin();
+  const factory = createBuiltinShapeFactory();
   const parser = new SvgParser(factory);
   const writer = new SvgWriter();
   const document = new Document(100, 100);
@@ -113,7 +113,7 @@ test('text entities and escaping survive a full round trip', () => {
 });
 
 test('pretty-printed multi-line text is trimmed and saves inline', () => {
-  const parser = new SvgParser(ShapeFactory.builtin());
+  const parser = new SvgParser(createBuiltinShapeFactory());
   const writer = new SvgWriter();
   const source = [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -144,7 +144,7 @@ test('the file gateway + parser + writer form a working save/read pipeline', () 
   mkdirSync(tempRoot, { recursive: true });
   const path = join(tempRoot, 'pipeline.svg');
   const gateway = new FileSystemGateway();
-  const parser = new SvgParser(ShapeFactory.builtin());
+  const parser = new SvgParser(createBuiltinShapeFactory());
   const writer = new SvgWriter();
   try {
     gateway.writeText(path, writer.serialize(buildDocument()));

@@ -1,5 +1,5 @@
-import { CommandHistory } from '../../src/commands/CommandHistory.ts';
-import { CreateCommand } from '../../src/commands/CreateCommand.ts';
+import { CommandHistory } from '../../src/kernel/commands/CommandHistory.ts';
+import { CreateCommand } from '../../src/kernel/commands/CreateCommand.ts';
 import { assertEquals, assertThrows, test } from '../harness.ts';
 import {
   addShape,

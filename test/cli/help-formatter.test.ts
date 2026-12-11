@@ -1,7 +1,7 @@
 import { assertEquals, assertTrue, test } from '../harness.ts';
-import { HelpFormatter } from '../../src/cli/HelpFormatter.ts';
+import { HelpFormatter } from '../../src/kernel/cli/HelpFormatter.ts';
+import { createBuiltinCommandRegistry } from '../support/builtinTestRegistries.ts';
 
-/** Every command with its syntax and the start of its description (contract §3). */
 const COMMANDS: readonly (readonly [string, string])[] = [
   ['init [w] [h]', 'new empty canvas'],
   ['read <file.svg>', 'load an SVG file'],
@@ -24,7 +24,7 @@ const COMMANDS: readonly (readonly [string, string])[] = [
   ['redo', 'redo the last undone edit command'],
 ];
 
-const help = new HelpFormatter().format();
+const help = new HelpFormatter(createBuiltinCommandRegistry()).format();
 const longestSyntax = Math.max(...COMMANDS.map(([syntax]) => syntax.length));
 const descriptionColumn = 2 + longestSyntax + 2;
 

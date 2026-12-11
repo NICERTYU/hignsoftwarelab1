@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { assertEqual, assertEquals, assertTrue, test } from '../harness.ts';
-import { Repl } from '../../src/cli/Repl.ts';
+import { Repl } from '../../src/kernel/cli/Repl.ts';
 import { CapturingWritable } from './support/CapturingWritable.ts';
 import { TestSession } from './support/TestSession.ts';
 import type { ScriptLine } from './support/TestSession.ts';
@@ -156,7 +156,7 @@ test('spec §6 transcript replayed through the real REPL (banner, prompts, stdou
     'bogus',
   ];
   const output = new CapturingWritable();
-  const repl = new Repl(session.editor, {
+  const repl = new Repl(session.dispatcher, {
     input: Readable.from(lines.map((line) => `${line}\n`)),
     output,
   });

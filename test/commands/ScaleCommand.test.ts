@@ -1,5 +1,5 @@
-import { CommandHistory } from '../../src/commands/CommandHistory.ts';
-import { ScaleCommand } from '../../src/commands/ScaleCommand.ts';
+import { CommandHistory } from '../../src/kernel/commands/CommandHistory.ts';
+import { ScaleCommand } from '../../src/kernel/commands/ScaleCommand.ts';
 import { assertEquals, assertThrows, test } from '../harness.ts';
 import { addShape, createDocument, requireContainer } from '../support/fixtures.ts';
 import { TestHost } from '../support/TestHost.ts';

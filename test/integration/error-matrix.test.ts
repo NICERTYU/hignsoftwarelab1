@@ -1,5 +1,4 @@
-import { assertEqual, assertEquals, assertIncludes, assertNotIncludes, assertTrue, test } from '../harness.ts';
-import { readSourceFiles } from './support/sourceFiles.ts';
+import { assertEqual, assertEquals, assertNotIncludes, assertTrue, test } from '../harness.ts';
 import { TestSession } from './support/TestSession.ts';
 
 /**
@@ -77,36 +76,25 @@ test('spec §4.2 error matrix: every documented message appears exactly once', (
   }
 });
 
-test('spec §4.2: `cannot ungroup composite shape` is unreachable in Phase 1 (box is plugin-phase)', () => {
+test('spec §4.2: built-in assembly without box plugin still rejects create box cleanly', () => {
   const session = new TestSession();
   assertEquals(
     session.lines('init 800 600'),
     ['canvas 800x600 created'],
   );
 
-  // `box` (the only composite-with-owner type in the request document) is not
-  // a kernel type yet: it must be rejected as an unknown shape type.
+  // When optional plugins (including `box`) are disabled, `box` is rejected as unknown.
   assertEquals(
     session.lines('create box n1 120 100 160 60 "开始"'),
     ['error: unknown shape type: box (is the plugin loaded?)'],
   );
 
-  // A nested plain `g` is ungroupable, so the composite-only rejection never
-  // fires: no command can reach that message in this phase.
+  // A nested plain `g` remains ungroupable when no composite plugin is loaded.
   assertEquals(session.lines('create g outer'), ['g#outer created']);
   assertEquals(session.lines('create g inner in outer'), ['g#inner created in g#outer']);
   assertEqual(session.lines('ungroup inner')[0], 'g#inner ungrouped (0 children promoted)');
 
   assertNotIncludes(session.output, 'cannot ungroup composite shape');
-
-  // No source file contains the message either: the code path does not exist.
-  for (const file of readSourceFiles()) {
-    assertNotIncludes(
-      file.text,
-      'cannot ungroup composite shape',
-      `${file.relativePath} must not implement the plugin-phase composite error`,
-    );
-  }
 });
 
 test('error precedence: missing document is reported before argument validation', () => {

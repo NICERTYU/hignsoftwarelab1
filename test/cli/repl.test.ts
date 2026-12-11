@@ -1,21 +1,19 @@
 import { Readable } from 'node:stream';
 import { assertEqual, assertEquals, assertTrue, test } from '../harness.ts';
-import { Repl } from '../../src/cli/Repl.ts';
-import type { ReplOptions } from '../../src/cli/Repl.ts';
+import { CommandDispatcher } from '../../src/kernel/cli/CommandDispatcher.ts';
+import { Repl } from '../../src/kernel/cli/Repl.ts';
+import type { ReplOptions } from '../../src/kernel/cli/Repl.ts';
+import { createBuiltinCommandRegistry } from '../support/builtinTestRegistries.ts';
 import { FakeEditor } from './support/FakeEditor.ts';
 import { StringWritable } from './support/StringWritable.ts';
 
 const BANNER = "svg-editor 0.1 — type 'help' for commands";
 
-/**
- * Drives one REPL session with injected streams (never a child process) and
- * returns everything written to stdout. The fake editor returns call strings
- * so both routing and transcript ordering are asserted at once.
- */
 async function transcript(lines: readonly string[], options: ReplOptions = {}): Promise<string> {
   const input = Readable.from(lines.map((line) => `${line}\n`));
   const output = new StringWritable();
-  const repl = new Repl(new FakeEditor(null), { input, output, ...options });
+  const dispatcher = new CommandDispatcher(new FakeEditor(null), createBuiltinCommandRegistry());
+  const repl = new Repl(dispatcher, { input, output, ...options });
   await repl.run();
   return output.text;
 }

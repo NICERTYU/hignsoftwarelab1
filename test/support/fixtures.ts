@@ -1,11 +1,11 @@
-import type { Container } from '../../src/domain/Container.ts';
-import { Document } from '../../src/domain/Document.ts';
-import type { Shape } from '../../src/domain/Shape.ts';
-import { ShapeFactory } from '../../src/domain/ShapeFactory.ts';
-import type { ParsedShape } from '../../src/domain/ShapeFactory.ts';
+import type { Container } from '../../src/kernel/domain/Container.ts';
+import { Document } from '../../src/kernel/domain/Document.ts';
+import type { Shape } from '../../src/kernel/domain/Shape.ts';
+import type { ParsedShape, ShapeFactory } from '../../src/kernel/registry/ShapeFactory.ts';
+import { createBuiltinShapeFactory } from './builtinTestRegistries.ts';
 
 /** One factory instance shared by the tests: creation is stateless. */
-const FACTORY = ShapeFactory.builtin();
+const FACTORY = createBuiltinShapeFactory();
 
 export function shapeFactory(): ShapeFactory {
   return FACTORY;
@@ -29,11 +29,12 @@ export function addShape(
   parentId?: string,
 ): Shape {
   const parsed = FACTORY.create(type, id, args);
-  const parent = parsed.inContainerId !== null
-    ? requireContainer(document, parsed.inContainerId)
-    : parentId === undefined
-      ? document.root
-      : requireContainer(document, parentId);
+  const parent =
+    parsed.inContainerId !== null
+      ? requireContainer(document, parsed.inContainerId)
+      : parentId === undefined
+        ? document.root
+        : requireContainer(document, parentId);
   document.attach(parsed.shape, parent);
   return parsed.shape;
 }

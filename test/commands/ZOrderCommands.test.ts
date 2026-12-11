@@ -1,6 +1,6 @@
-import { BringToFrontCommand } from '../../src/commands/BringToFrontCommand.ts';
-import { CommandHistory } from '../../src/commands/CommandHistory.ts';
-import { SendToBackCommand } from '../../src/commands/SendToBackCommand.ts';
+import { BringToFrontCommand } from '../../src/kernel/commands/BringToFrontCommand.ts';
+import { CommandHistory } from '../../src/kernel/commands/CommandHistory.ts';
+import { SendToBackCommand } from '../../src/kernel/commands/SendToBackCommand.ts';
 import { assertEquals, assertThrows, test } from '../harness.ts';
 import { addShape, childIds, createDocument, requireContainer } from '../support/fixtures.ts';
 import { TestHost } from '../support/TestHost.ts';

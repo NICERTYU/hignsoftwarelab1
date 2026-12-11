@@ -1,11 +1,11 @@
 import { assertEquals, assertEqual, assertThrows, assertTrue, test } from '../harness.ts';
-import { Circle } from '../../src/domain/Circle.ts';
-import { Ellipse } from '../../src/domain/Ellipse.ts';
-import { Group } from '../../src/domain/Group.ts';
-import { Line } from '../../src/domain/Line.ts';
-import { Rect } from '../../src/domain/Rect.ts';
-import { Shape } from '../../src/domain/Shape.ts';
-import { TextShape } from '../../src/domain/TextShape.ts';
+import { Circle } from '../../plugins/builtin-shapes/src/Circle.ts';
+import { Ellipse } from '../../plugins/builtin-shapes/src/Ellipse.ts';
+import { Group } from '../../plugins/builtin-shapes/src/Group.ts';
+import { Line } from '../../plugins/builtin-shapes/src/Line.ts';
+import { Rect } from '../../plugins/builtin-shapes/src/Rect.ts';
+import { Shape } from '../../src/kernel/domain/Shape.ts';
+import { TextShape } from '../../plugins/builtin-shapes/src/TextShape.ts';
 
 // ---------------------------------------------------------------------------
 // Registry metadata (static side used by ShapeFactory)

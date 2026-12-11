@@ -1,5 +1,5 @@
 import { assertEquals, test } from '../harness.ts';
-import { ShowFormatter } from '../../src/cli/ShowFormatter.ts';
+import { ShowFormatter } from '../../src/kernel/cli/ShowFormatter.ts';
 import { buildSampleDocument } from './support/sampleDocument.ts';
 
 const formatter = new ShowFormatter();

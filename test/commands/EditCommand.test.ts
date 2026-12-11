@@ -1,8 +1,8 @@
-import { CommandHistory } from '../../src/commands/CommandHistory.ts';
-import { EditCommand } from '../../src/commands/EditCommand.ts';
-import type { CommandOutcome } from '../../src/commands/EditCommand.ts';
-import { CommandError } from '../../src/domain/CommandError.ts';
-import type { Document } from '../../src/domain/Document.ts';
+import { CommandHistory } from '../../src/kernel/commands/CommandHistory.ts';
+import { EditCommand } from '../../src/kernel/commands/EditCommand.ts';
+import type { CommandOutcome } from '../../src/kernel/commands/EditCommand.ts';
+import { CommandError } from '../../src/kernel/domain/CommandError.ts';
+import type { Document } from '../../src/kernel/domain/Document.ts';
 import { assertEquals, assertThrows, assertTrue, test } from '../harness.ts';
 import { addShape, childIds, createDocument } from '../support/fixtures.ts';
 import { TestHost } from '../support/TestHost.ts';

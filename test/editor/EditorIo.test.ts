@@ -1,5 +1,5 @@
-import { Editor } from '../../src/editor/Editor.ts';
-import { ShapeFactory } from '../../src/domain/ShapeFactory.ts';
+import { Editor } from '../../src/kernel/editor/Editor.ts';
+import { createBuiltinShapeFactory } from '../support/builtinTestRegistries.ts';
 import { assertEquals, assertThrows, test } from '../harness.ts';
 import { addShape, childIds, createDocument } from '../support/fixtures.ts';
 import {
@@ -23,7 +23,7 @@ function makeFixture(): EditorFixture {
   const parser = new StubSvgParser();
   const writer = new StubSvgWriter();
   const editor = new Editor({
-    shapeFactory: ShapeFactory.builtin(),
+    shapeFactory: createBuiltinShapeFactory(),
     svgParser: parser,
     svgWriter: writer,
     fileGateway: gateway,

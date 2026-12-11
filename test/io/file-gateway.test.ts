@@ -2,8 +2,8 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertEqual, assertEquals, assertThrows, assertTrue, test } from '../harness.ts';
-import { FileAccessError } from '../../src/io/FileAccessError.ts';
-import { FileSystemGateway } from '../../src/io/FileSystemGateway.ts';
+import { FileAccessError } from '../../src/kernel/io/FileAccessError.ts';
+import { FileSystemGateway } from '../../src/kernel/io/FileSystemGateway.ts';
 
 const tempRoot = fileURLToPath(new URL('../.tmp/io/', import.meta.url));
 

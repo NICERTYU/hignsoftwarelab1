@@ -1,11 +1,11 @@
 import { assertEquals, test } from '../harness.ts';
-import type { Container } from '../../src/domain/Container.ts';
-import { Document } from '../../src/domain/Document.ts';
-import { ShapeFactory } from '../../src/domain/ShapeFactory.ts';
-import type { Shape } from '../../src/domain/Shape.ts';
-import { SvgWriter } from '../../src/io/SvgWriter.ts';
+import type { Container } from '../../src/kernel/domain/Container.ts';
+import { Document } from '../../src/kernel/domain/Document.ts';
+import { createBuiltinShapeFactory } from '../support/builtinTestRegistries.ts';
+import type { Shape } from '../../src/kernel/domain/Shape.ts';
+import { SvgWriter } from '../../src/kernel/io/SvgWriter.ts';
 
-const factory = ShapeFactory.builtin();
+const factory = createBuiltinShapeFactory();
 const writer = new SvgWriter();
 
 /** Creates a detached shape through the public factory. */

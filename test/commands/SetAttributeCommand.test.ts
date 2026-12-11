@@ -1,5 +1,5 @@
-import { CommandHistory } from '../../src/commands/CommandHistory.ts';
-import { SetAttributeCommand } from '../../src/commands/SetAttributeCommand.ts';
+import { CommandHistory } from '../../src/kernel/commands/CommandHistory.ts';
+import { SetAttributeCommand } from '../../src/kernel/commands/SetAttributeCommand.ts';
 import { assertEquals, assertThrows, test } from '../harness.ts';
 import { addShape, createDocument } from '../support/fixtures.ts';
 import { TestHost } from '../support/TestHost.ts';

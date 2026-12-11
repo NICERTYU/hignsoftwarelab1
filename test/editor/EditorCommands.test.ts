@@ -1,5 +1,5 @@
-import { Editor } from '../../src/editor/Editor.ts';
-import { ShapeFactory } from '../../src/domain/ShapeFactory.ts';
+import { Editor } from '../../src/kernel/editor/Editor.ts';
+import { createBuiltinShapeFactory } from '../support/builtinTestRegistries.ts';
 import { assertEquals, assertThrows, assertTrue, test } from '../harness.ts';
 import { childIds, requireContainer } from '../support/fixtures.ts';
 import {
@@ -12,7 +12,7 @@ const NO_DOCUMENT = "no document. use 'init' or 'read' first";
 
 function makeEditor(): Editor {
   return new Editor({
-    shapeFactory: ShapeFactory.builtin(),
+    shapeFactory: createBuiltinShapeFactory(),
     svgParser: new StubSvgParser(),
     svgWriter: new StubSvgWriter(),
     fileGateway: new InMemoryFileGateway(),

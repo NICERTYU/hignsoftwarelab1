@@ -1,19 +1,11 @@
-import { Repl } from './cli/Repl.ts';
-import { ShapeFactory } from './domain/ShapeFactory.ts';
-import { Editor } from './editor/Editor.ts';
-import { FileSystemGateway } from './io/FileSystemGateway.ts';
-import { SvgParser } from './io/SvgParser.ts';
-import { SvgWriter } from './io/SvgWriter.ts';
+import { CliApp } from './host/CliApp.ts';
 
 /**
- * Composition root of the CLI: the only place that constructs concrete io
- * implementations and wires them into the editor, then hands the editor to
- * the REPL (design contract §3). `npm run cli` runs this file.
+ * Top-level CLI entry point.
+ *
+ * Supports:
+ * - `node src/main.ts`                           (Mode A: code assembly)
+ * - `node src/main.ts --config plugins.config.json` (Mode B: config assembly)
+ * - `node src/main.ts --no-plugins`              (built-in shapes & commands only)
  */
-const shapeFactory = ShapeFactory.builtin();
-const svgParser = new SvgParser(shapeFactory);
-const svgWriter = new SvgWriter();
-const fileGateway = new FileSystemGateway();
-const editor = new Editor({ shapeFactory, svgParser, svgWriter, fileGateway });
-
-await new Repl(editor).run();
+await new CliApp().run(process.argv.slice(2));

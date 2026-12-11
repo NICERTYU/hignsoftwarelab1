@@ -1,5 +1,5 @@
-import type { DocumentHost } from '../../src/commands/DocumentHost.ts';
-import type { Document } from '../../src/domain/Document.ts';
+import type { DocumentHost } from '../../src/kernel/commands/DocumentHost.ts';
+import type { Document } from '../../src/kernel/domain/Document.ts';
 
 /** Mutable in-memory `DocumentHost` so command tests never need the Editor. */
 export class TestHost implements DocumentHost {

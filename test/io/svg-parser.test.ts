@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { assertEqual, assertEquals, assertThrows, assertTrue, test } from '../harness.ts';
-import type { Container } from '../../src/domain/Container.ts';
-import { ShapeFactory } from '../../src/domain/ShapeFactory.ts';
-import { SvgParser } from '../../src/io/SvgParser.ts';
+import type { Container } from '../../src/kernel/domain/Container.ts';
+import { createBuiltinShapeFactory } from '../support/builtinTestRegistries.ts';
+import { SvgParser } from '../../src/kernel/io/SvgParser.ts';
 
 const OTHER_SVG = fileURLToPath(new URL('../../examples/other.svg', import.meta.url));
 
 function parser(): SvgParser {
-  return new SvgParser(ShapeFactory.builtin());
+  return new SvgParser(createBuiltinShapeFactory());
 }
 
 function childrenOf(container: { children: readonly { id: string }[] }): string[] {

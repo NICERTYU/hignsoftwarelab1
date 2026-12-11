@@ -1,0 +1,1265 @@
+{
+  "baseline": {
+    "ref": "final",
+    "cliFiles": [
+      {
+        "path": "src/cli/CommandDispatcher.ts",
+        "category": "kernel",
+        "responsibility": "A command implementation: receives the arguments after the command name.",
+        "totalLines": 237,
+        "codeLines": 184,
+        "cyclomaticComplexity": 51,
+        "functionCount": 42
+      },
+      {
+        "path": "src/cli/CommandLexer.ts",
+        "category": "kernel",
+        "responsibility": "Splits one REPL line into command tokens.",
+        "totalLines": 86,
+        "codeLines": 66,
+        "cyclomaticComplexity": 20,
+        "functionCount": 2
+      },
+      {
+        "path": "src/cli/HelpFormatter.ts",
+        "category": "kernel",
+        "responsibility": "One row of the help table: the command syntax and its one-line description.",
+        "totalLines": 100,
+        "codeLines": 88,
+        "cyclomaticComplexity": 6,
+        "functionCount": 2
+      },
+      {
+        "path": "src/cli/Repl.ts",
+        "category": "kernel",
+        "responsibility": "Streams and terminal behaviour injectable for tests (no child processes needed).",
+        "totalLines": 88,
+        "codeLines": 59,
+        "cyclomaticComplexity": 16,
+        "functionCount": 5
+      },
+      {
+        "path": "src/cli/ShowFormatter.ts",
+        "category": "kernel",
+        "responsibility": "Renders the `show` display: one shape's attribute details",
+        "totalLines": 21,
+        "codeLines": 12,
+        "cyclomaticComplexity": 3,
+        "functionCount": 1
+      },
+      {
+        "path": "src/cli/TreeFormatter.ts",
+        "category": "kernel",
+        "responsibility": "Renders the `tree` display: the document structure with key geometry",
+        "totalLines": 80,
+        "codeLines": 57,
+        "cyclomaticComplexity": 14,
+        "functionCount": 3
+      },
+      {
+        "path": "src/commands/AddToCommand.ts",
+        "category": "kernel",
+        "responsibility": "`addto <gid> <id>` — moves an existing shape into a container as its last child.",
+        "totalLines": 63,
+        "codeLines": 52,
+        "cyclomaticComplexity": 11,
+        "functionCount": 3
+      },
+      {
+        "path": "src/commands/BringToFrontCommand.ts",
+        "category": "kernel",
+        "responsibility": "`front <id>` — moves a shape to the end of its parent's child list,",
+        "totalLines": 33,
+        "codeLines": 23,
+        "cyclomaticComplexity": 3,
+        "functionCount": 2
+      },
+      {
+        "path": "src/commands/CommandHistory.ts",
+        "category": "kernel",
+        "responsibility": "The undo/redo stacks of one editor session.",
+        "totalLines": 76,
+        "codeLines": 57,
+        "cyclomaticComplexity": 11,
+        "functionCount": 5
+      },
+      {
+        "path": "src/commands/CreateCommand.ts",
+        "category": "kernel",
+        "responsibility": "`create <type> <id> [params…] [in <containerId>]`",
+        "totalLines": 52,
+        "codeLines": 41,
+        "cyclomaticComplexity": 6,
+        "functionCount": 3
+      },
+      {
+        "path": "src/commands/DeleteCommand.ts",
+        "category": "kernel",
+        "responsibility": "`delete <id>` — removes a shape (a container removes its whole subtree).",
+        "totalLines": 24,
+        "codeLines": 20,
+        "cyclomaticComplexity": 3,
+        "functionCount": 2
+      },
+      {
+        "path": "src/commands/DocumentHost.ts",
+        "category": "kernel",
+        "responsibility": "The piece of mutable state an edit command operates on.",
+        "totalLines": 13,
+        "codeLines": 5,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/commands/EditCommand.ts",
+        "category": "kernel",
+        "responsibility": "The two user-facing messages a successful command produces.",
+        "totalLines": 73,
+        "codeLines": 47,
+        "cyclomaticComplexity": 8,
+        "functionCount": 4
+      },
+      {
+        "path": "src/commands/GroupCommand.ts",
+        "category": "kernel",
+        "responsibility": "`group <newGid> <id1> <id2>…` — collects existing shapes into a new container.",
+        "totalLines": 75,
+        "codeLines": 64,
+        "cyclomaticComplexity": 15,
+        "functionCount": 3
+      },
+      {
+        "path": "src/commands/MoveCommand.ts",
+        "category": "kernel",
+        "responsibility": "A position probed from the shape's own attribute whitelist, already formatted.",
+        "totalLines": 64,
+        "codeLines": 50,
+        "cyclomaticComplexity": 12,
+        "functionCount": 3
+      },
+      {
+        "path": "src/commands/ScaleCommand.ts",
+        "category": "kernel",
+        "responsibility": "`scale <id> <factor>` — multiplies every numeric geometry attribute.",
+        "totalLines": 34,
+        "codeLines": 25,
+        "cyclomaticComplexity": 4,
+        "functionCount": 2
+      },
+      {
+        "path": "src/commands/SendToBackCommand.ts",
+        "category": "kernel",
+        "responsibility": "`back <id>` — moves a shape to the front of its parent's child list,",
+        "totalLines": 33,
+        "codeLines": 23,
+        "cyclomaticComplexity": 3,
+        "functionCount": 2
+      },
+      {
+        "path": "src/commands/SetAttributeCommand.ts",
+        "category": "kernel",
+        "responsibility": "`set <id> <attr> <value>` — writes one whitelisted attribute.",
+        "totalLines": 37,
+        "codeLines": 26,
+        "cyclomaticComplexity": 3,
+        "functionCount": 2
+      },
+      {
+        "path": "src/commands/UngroupCommand.ts",
+        "category": "kernel",
+        "responsibility": "`ungroup <gid>` — dissolves a container, promoting its children in place.",
+        "totalLines": 50,
+        "codeLines": 39,
+        "cyclomaticComplexity": 8,
+        "functionCount": 3
+      },
+      {
+        "path": "src/domain/Canvas.ts",
+        "category": "kernel",
+        "responsibility": "The document root (`<svg>`).",
+        "totalLines": 56,
+        "codeLines": 35,
+        "cyclomaticComplexity": 11,
+        "functionCount": 11
+      },
+      {
+        "path": "src/domain/Circle.ts",
+        "category": "kernel",
+        "responsibility": "A `<circle>`: centre point plus radius.",
+        "totalLines": 109,
+        "codeLines": 90,
+        "cyclomaticComplexity": 23,
+        "functionCount": 12
+      },
+      {
+        "path": "src/domain/CommandError.ts",
+        "category": "kernel",
+        "responsibility": "A single user-facing command failure.",
+        "totalLines": 13,
+        "codeLines": 6,
+        "cyclomaticComplexity": 1,
+        "functionCount": 1
+      },
+      {
+        "path": "src/domain/Container.ts",
+        "category": "kernel",
+        "responsibility": "Base class of composite nodes (`g` containers and the document root).",
+        "totalLines": 71,
+        "codeLines": 52,
+        "cyclomaticComplexity": 15,
+        "functionCount": 10
+      },
+      {
+        "path": "src/domain/Document.ts",
+        "category": "kernel",
+        "responsibility": "Where a detached shape used to live, captured before it was removed.",
+        "totalLines": 164,
+        "codeLines": 126,
+        "cyclomaticComplexity": 38,
+        "functionCount": 20
+      },
+      {
+        "path": "src/domain/Ellipse.ts",
+        "category": "kernel",
+        "responsibility": "An `<ellipse>`: centre point plus the two radii.",
+        "totalLines": 124,
+        "codeLines": 106,
+        "cyclomaticComplexity": 26,
+        "functionCount": 12
+      },
+      {
+        "path": "src/domain/Group.ts",
+        "category": "kernel",
+        "responsibility": "A `<g>` group: a pure composite node.",
+        "totalLines": 60,
+        "codeLines": 38,
+        "cyclomaticComplexity": 10,
+        "functionCount": 9
+      },
+      {
+        "path": "src/domain/Line.ts",
+        "category": "kernel",
+        "responsibility": "A `<line>`: two endpoints, `(x1,y1)` -> `(x2,y2)`.",
+        "totalLines": 127,
+        "codeLines": 108,
+        "cyclomaticComplexity": 26,
+        "functionCount": 12
+      },
+      {
+        "path": "src/domain/NumberFormat.ts",
+        "category": "kernel",
+        "responsibility": "Parsing/formatting of the numeric values used by geometry attributes.",
+        "totalLines": 40,
+        "codeLines": 28,
+        "cyclomaticComplexity": 7,
+        "functionCount": 3
+      },
+      {
+        "path": "src/domain/Rect.ts",
+        "category": "kernel",
+        "responsibility": "A `<rect>`: an axis-aligned rectangle defined by its top-left corner and size.",
+        "totalLines": 135,
+        "codeLines": 106,
+        "cyclomaticComplexity": 26,
+        "functionCount": 12
+      },
+      {
+        "path": "src/domain/Shape.ts",
+        "category": "kernel",
+        "responsibility": "One serialisable attribute of a shape, e.g. `['x', '10']`.",
+        "totalLines": 156,
+        "codeLines": 93,
+        "cyclomaticComplexity": 31,
+        "functionCount": 22
+      },
+      {
+        "path": "src/domain/ShapeFactory.ts",
+        "category": "kernel",
+        "responsibility": "A registered shape type. Each concrete shape class exposes this contract on",
+        "totalLines": 97,
+        "codeLines": 59,
+        "cyclomaticComplexity": 11,
+        "functionCount": 6
+      },
+      {
+        "path": "src/domain/TextFormat.ts",
+        "category": "kernel",
+        "responsibility": "Renders a text payload with quotes, escaping `\\` and `\"`.",
+        "totalLines": 7,
+        "codeLines": 6,
+        "cyclomaticComplexity": 1,
+        "functionCount": 1
+      },
+      {
+        "path": "src/domain/TextShape.ts",
+        "category": "kernel",
+        "responsibility": "A `<text>` element: an anchor point plus the text payload.",
+        "totalLines": 109,
+        "codeLines": 83,
+        "cyclomaticComplexity": 22,
+        "functionCount": 12
+      },
+      {
+        "path": "src/editor/Editor.ts",
+        "category": "kernel",
+        "responsibility": "Application facade: the only object the CLI talks to.",
+        "totalLines": 206,
+        "codeLines": 150,
+        "cyclomaticComplexity": 37,
+        "functionCount": 25
+      },
+      {
+        "path": "src/editor/EditorApi.ts",
+        "category": "kernel",
+        "responsibility": "Everything the CLI layer is allowed to ask the editor (ports & adapters).",
+        "totalLines": 35,
+        "codeLines": 21,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/editor/EditorDependencies.ts",
+        "category": "kernel",
+        "responsibility": "Collaborators injected into the editor by the composition root (`src/main.ts`).",
+        "totalLines": 12,
+        "codeLines": 10,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/io/FileAccessError.ts",
+        "category": "kernel",
+        "responsibility": "Raised by a `FileGateway` when a file cannot be read or written.",
+        "totalLines": 15,
+        "codeLines": 10,
+        "cyclomaticComplexity": 1,
+        "functionCount": 1
+      },
+      {
+        "path": "src/io/FileGateway.ts",
+        "category": "kernel",
+        "responsibility": "Port abstracting the file system, so the editor can be tested in memory.",
+        "totalLines": 8,
+        "codeLines": 4,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/io/FileSystemGateway.ts",
+        "category": "kernel",
+        "responsibility": "`FileGateway` adapter over `node:fs`.",
+        "totalLines": 28,
+        "codeLines": 19,
+        "cyclomaticComplexity": 4,
+        "functionCount": 2
+      },
+      {
+        "path": "src/io/ParsedSvg.ts",
+        "category": "kernel",
+        "responsibility": "Result of parsing an SVG file: a fresh document plus non-fatal warnings.",
+        "totalLines": 7,
+        "codeLines": 5,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/io/SvgParser.ts",
+        "category": "kernel",
+        "responsibility": "Per-element reader schema: the geometry attributes (in creation order) that",
+        "totalLines": 275,
+        "codeLines": 216,
+        "cyclomaticComplexity": 54,
+        "functionCount": 15
+      },
+      {
+        "path": "src/io/SvgParserPort.ts",
+        "category": "kernel",
+        "responsibility": "Port used by the editor to turn SVG text into a document.",
+        "totalLines": 9,
+        "codeLines": 4,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/io/SvgWriter.ts",
+        "category": "kernel",
+        "responsibility": "One nesting level of the output.",
+        "totalLines": 95,
+        "codeLines": 65,
+        "cyclomaticComplexity": 12,
+        "functionCount": 5
+      },
+      {
+        "path": "src/io/SvgWriterPort.ts",
+        "category": "kernel",
+        "responsibility": "Port used by the editor to serialise a document to SVG text.",
+        "totalLines": 9,
+        "codeLines": 4,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/io/XmlElement.ts",
+        "category": "kernel",
+        "responsibility": "A minimal XML element produced by `XmlParser`.",
+        "totalLines": 63,
+        "codeLines": 33,
+        "cyclomaticComplexity": 9,
+        "functionCount": 9
+      },
+      {
+        "path": "src/io/XmlParser.ts",
+        "category": "kernel",
+        "responsibility": "Mutable cursor over the source text; one fresh state per `parse` call.",
+        "totalLines": 291,
+        "codeLines": 254,
+        "cyclomaticComplexity": 69,
+        "functionCount": 12
+      },
+      {
+        "path": "src/main.ts",
+        "category": "assembly",
+        "responsibility": "Composition root of the CLI: the only place that constructs concrete io",
+        "totalLines": 19,
+        "codeLines": 12,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      }
+    ],
+    "vscodeFiles": [],
+    "dshFiles": [],
+    "cliByCategory": {
+      "kernel": {
+        "files": 46,
+        "totalLines": 3560,
+        "codeLines": 2669,
+        "cyclomaticComplexity": 638,
+        "functionCount": 301
+      },
+      "assembly": {
+        "files": 1,
+        "totalLines": 19,
+        "codeLines": 12,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      "plugins": {
+        "files": 0,
+        "totalLines": 0,
+        "codeLines": 0,
+        "cyclomaticComplexity": 0,
+        "functionCount": 0
+      }
+    },
+    "cliTotal": {
+      "files": 47,
+      "totalLines": 3579,
+      "codeLines": 2681,
+      "cyclomaticComplexity": 639,
+      "functionCount": 301
+    }
+  },
+  "target": {
+    "ref": "WORKTREE",
+    "cliFiles": [
+      {
+        "path": "plugins/builtin-commands/src/BuiltinCommand.ts",
+        "category": "plugins",
+        "responsibility": "Specification for constructing one built-in `Command` instance.",
+        "totalLines": 44,
+        "codeLines": 38,
+        "cyclomaticComplexity": 4,
+        "functionCount": 2
+      },
+      {
+        "path": "plugins/builtin-commands/src/BuiltinCommandsPlugin.ts",
+        "category": "plugins",
+        "responsibility": "Registers all 19 Phase 1 built-in CLI commands via the `Command` extension point.",
+        "totalLines": 264,
+        "codeLines": 251,
+        "cyclomaticComplexity": 26,
+        "functionCount": 20
+      },
+      {
+        "path": "plugins/builtin-commands/src/index.ts",
+        "category": "plugins",
+        "responsibility": "Module index.ts",
+        "totalLines": 6,
+        "codeLines": 4,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "plugins/builtin-shapes/src/BuiltinShapesPlugin.ts",
+        "category": "plugins",
+        "responsibility": "Registers the six Phase 1 built-in shapes through the `ShapeProvider` extension point.",
+        "totalLines": 30,
+        "codeLines": 26,
+        "cyclomaticComplexity": 1,
+        "functionCount": 1
+      },
+      {
+        "path": "plugins/builtin-shapes/src/Circle.ts",
+        "category": "plugins",
+        "responsibility": "A `<circle>`: centre point plus radius.",
+        "totalLines": 105,
+        "codeLines": 90,
+        "cyclomaticComplexity": 23,
+        "functionCount": 12
+      },
+      {
+        "path": "plugins/builtin-shapes/src/CircleProvider.ts",
+        "category": "plugins",
+        "responsibility": "`ShapeProvider` for `<circle>` elements.",
+        "totalLines": 28,
+        "codeLines": 24,
+        "cyclomaticComplexity": 2,
+        "functionCount": 2
+      },
+      {
+        "path": "plugins/builtin-shapes/src/Ellipse.ts",
+        "category": "plugins",
+        "responsibility": "An `<ellipse>`: centre point plus the two radii.",
+        "totalLines": 121,
+        "codeLines": 106,
+        "cyclomaticComplexity": 26,
+        "functionCount": 12
+      },
+      {
+        "path": "plugins/builtin-shapes/src/EllipseProvider.ts",
+        "category": "plugins",
+        "responsibility": "`ShapeProvider` for `<ellipse>` elements.",
+        "totalLines": 29,
+        "codeLines": 25,
+        "cyclomaticComplexity": 2,
+        "functionCount": 2
+      },
+      {
+        "path": "plugins/builtin-shapes/src/Group.ts",
+        "category": "plugins",
+        "responsibility": "A `<g>` group: a pure composite node.",
+        "totalLines": 50,
+        "codeLines": 38,
+        "cyclomaticComplexity": 10,
+        "functionCount": 9
+      },
+      {
+        "path": "plugins/builtin-shapes/src/GroupProvider.ts",
+        "category": "plugins",
+        "responsibility": "`ShapeProvider` for plain `<g>` group containers.",
+        "totalLines": 30,
+        "codeLines": 26,
+        "cyclomaticComplexity": 4,
+        "functionCount": 2
+      },
+      {
+        "path": "plugins/builtin-shapes/src/Line.ts",
+        "category": "plugins",
+        "responsibility": "A `<line>`: two endpoints, `(x1,y1)` -> `(x2,y2)`.",
+        "totalLines": 123,
+        "codeLines": 108,
+        "cyclomaticComplexity": 26,
+        "functionCount": 12
+      },
+      {
+        "path": "plugins/builtin-shapes/src/LineProvider.ts",
+        "category": "plugins",
+        "responsibility": "`ShapeProvider` for `<line>` elements.",
+        "totalLines": 29,
+        "codeLines": 25,
+        "cyclomaticComplexity": 2,
+        "functionCount": 2
+      },
+      {
+        "path": "plugins/builtin-shapes/src/Rect.ts",
+        "category": "plugins",
+        "responsibility": "A `<rect>`: an axis-aligned rectangle defined by its top-left corner and size.",
+        "totalLines": 121,
+        "codeLines": 106,
+        "cyclomaticComplexity": 26,
+        "functionCount": 12
+      },
+      {
+        "path": "plugins/builtin-shapes/src/RectProvider.ts",
+        "category": "plugins",
+        "responsibility": "`ShapeProvider` for `<rect>` elements.",
+        "totalLines": 29,
+        "codeLines": 25,
+        "cyclomaticComplexity": 2,
+        "functionCount": 2
+      },
+      {
+        "path": "plugins/builtin-shapes/src/TextShape.ts",
+        "category": "plugins",
+        "responsibility": "A `<text>` element: an anchor point plus the text payload.",
+        "totalLines": 103,
+        "codeLines": 88,
+        "cyclomaticComplexity": 22,
+        "functionCount": 12
+      },
+      {
+        "path": "plugins/builtin-shapes/src/TextShapeProvider.ts",
+        "category": "plugins",
+        "responsibility": "`ShapeProvider` for `<text>` elements.",
+        "totalLines": 27,
+        "codeLines": 23,
+        "cyclomaticComplexity": 2,
+        "functionCount": 2
+      },
+      {
+        "path": "plugins/builtin-shapes/src/index.ts",
+        "category": "plugins",
+        "responsibility": "Module index.ts",
+        "totalLines": 17,
+        "codeLines": 15,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/host/BuiltinAssembly.ts",
+        "category": "assembly",
+        "responsibility": "Registers the Phase 1 built-in shapes and built-in commands through the same",
+        "totalLines": 14,
+        "codeLines": 9,
+        "cyclomaticComplexity": 1,
+        "functionCount": 1
+      },
+      {
+        "path": "src/host/CliApp.ts",
+        "category": "assembly",
+        "responsibility": "Parsed CLI startup flags selecting assembly mode.",
+        "totalLines": 118,
+        "codeLines": 97,
+        "cyclomaticComplexity": 13,
+        "functionCount": 4
+      },
+      {
+        "path": "src/host/CodeAssembly.ts",
+        "category": "assembly",
+        "responsibility": "Code-driven plugin assembly root (Assembly Mode A).",
+        "totalLines": 14,
+        "codeLines": 7,
+        "cyclomaticComplexity": 1,
+        "functionCount": 1
+      },
+      {
+        "path": "src/host/DuplicateRegistrationError.ts",
+        "category": "assembly",
+        "responsibility": "Internal signal thrown during staged activation when an extension name collides.",
+        "totalLines": 14,
+        "codeLines": 11,
+        "cyclomaticComplexity": 1,
+        "functionCount": 1
+      },
+      {
+        "path": "src/host/PluginLoader.ts",
+        "category": "assembly",
+        "responsibility": "Config-driven dynamic plugin loader (Assembly Mode B).",
+        "totalLines": 343,
+        "codeLines": 301,
+        "cyclomaticComplexity": 90,
+        "functionCount": 17
+      },
+      {
+        "path": "src/host/PluginRegistrar.ts",
+        "category": "assembly",
+        "responsibility": "Unified transactional registration and manifest verification pipeline shared",
+        "totalLines": 251,
+        "codeLines": 218,
+        "cyclomaticComplexity": 49,
+        "functionCount": 14
+      },
+      {
+        "path": "src/kernel/cli/CommandDispatcher.ts",
+        "category": "kernel",
+        "responsibility": "Registry-driven command dispatcher (Extension Point 2).",
+        "totalLines": 63,
+        "codeLines": 51,
+        "cyclomaticComplexity": 11,
+        "functionCount": 8
+      },
+      {
+        "path": "src/kernel/cli/CommandLexer.ts",
+        "category": "kernel",
+        "responsibility": "Splits one REPL line into command tokens, supporting quotes, escapes and `#` comments.",
+        "totalLines": 72,
+        "codeLines": 66,
+        "cyclomaticComplexity": 20,
+        "functionCount": 2
+      },
+      {
+        "path": "src/kernel/cli/HelpFormatter.ts",
+        "category": "kernel",
+        "responsibility": "Dynamically renders `help` from the `CommandRegistry`.",
+        "totalLines": 63,
+        "codeLines": 50,
+        "cyclomaticComplexity": 13,
+        "functionCount": 2
+      },
+      {
+        "path": "src/kernel/cli/Repl.ts",
+        "category": "kernel",
+        "responsibility": "Streams and terminal behaviour injectable for tests (no child processes needed).",
+        "totalLines": 69,
+        "codeLines": 58,
+        "cyclomaticComplexity": 16,
+        "functionCount": 5
+      },
+      {
+        "path": "src/kernel/cli/ShowFormatter.ts",
+        "category": "kernel",
+        "responsibility": "Renders the `show` display: one shape's parent and attribute details.",
+        "totalLines": 14,
+        "codeLines": 12,
+        "cyclomaticComplexity": 3,
+        "functionCount": 1
+      },
+      {
+        "path": "src/kernel/cli/TreeFormatter.ts",
+        "category": "kernel",
+        "responsibility": "Renders the `tree` display and applies registered `TreeDecorator` plugins",
+        "totalLines": 100,
+        "codeLines": 85,
+        "cyclomaticComplexity": 22,
+        "functionCount": 5
+      },
+      {
+        "path": "src/kernel/commands/AddToCommand.ts",
+        "category": "kernel",
+        "responsibility": "`addto <gid> <id>` — moves an existing shape into a container as its last child.",
+        "totalLines": 61,
+        "codeLines": 56,
+        "cyclomaticComplexity": 12,
+        "functionCount": 3
+      },
+      {
+        "path": "src/kernel/commands/BringToFrontCommand.ts",
+        "category": "kernel",
+        "responsibility": "`front <id>` — moves a shape to the end of its parent's child list.",
+        "totalLines": 26,
+        "codeLines": 22,
+        "cyclomaticComplexity": 3,
+        "functionCount": 2
+      },
+      {
+        "path": "src/kernel/commands/CommandHistory.ts",
+        "category": "kernel",
+        "responsibility": "The undo/redo stacks of one editor session.",
+        "totalLines": 74,
+        "codeLines": 57,
+        "cyclomaticComplexity": 11,
+        "functionCount": 5
+      },
+      {
+        "path": "src/kernel/commands/CreateCommand.ts",
+        "category": "kernel",
+        "responsibility": "`create <type> <id> [params…] [in <containerId>]`",
+        "totalLines": 52,
+        "codeLines": 41,
+        "cyclomaticComplexity": 6,
+        "functionCount": 3
+      },
+      {
+        "path": "src/kernel/commands/DeleteCommand.ts",
+        "category": "kernel",
+        "responsibility": "`delete <id>` — removes a shape (a container removes its whole subtree).",
+        "totalLines": 24,
+        "codeLines": 20,
+        "cyclomaticComplexity": 3,
+        "functionCount": 2
+      },
+      {
+        "path": "src/kernel/commands/DocumentHost.ts",
+        "category": "kernel",
+        "responsibility": "Minimal storage contract shared between `Editor` and the `commands` layer.",
+        "totalLines": 10,
+        "codeLines": 5,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/kernel/commands/EditCommand.ts",
+        "category": "kernel",
+        "responsibility": "The two user-facing messages a successful command produces.",
+        "totalLines": 68,
+        "codeLines": 47,
+        "cyclomaticComplexity": 8,
+        "functionCount": 4
+      },
+      {
+        "path": "src/kernel/commands/GroupCommand.ts",
+        "category": "kernel",
+        "responsibility": "`group <newGid> <id1> <id2>…` — collects existing shapes into a new container.",
+        "totalLines": 81,
+        "codeLines": 71,
+        "cyclomaticComplexity": 16,
+        "functionCount": 3
+      },
+      {
+        "path": "src/kernel/commands/MoveCommand.ts",
+        "category": "kernel",
+        "responsibility": "`move <id> <dx> <dy>` — incremental translation (polymorphic via Composite).",
+        "totalLines": 56,
+        "codeLines": 50,
+        "cyclomaticComplexity": 12,
+        "functionCount": 3
+      },
+      {
+        "path": "src/kernel/commands/ScaleCommand.ts",
+        "category": "kernel",
+        "responsibility": "`scale <id> <factor>` — multiplies every numeric geometry attribute.",
+        "totalLines": 29,
+        "codeLines": 25,
+        "cyclomaticComplexity": 4,
+        "functionCount": 2
+      },
+      {
+        "path": "src/kernel/commands/SendToBackCommand.ts",
+        "category": "kernel",
+        "responsibility": "`back <id>` — moves a shape to the front of its parent's child list.",
+        "totalLines": 26,
+        "codeLines": 22,
+        "cyclomaticComplexity": 3,
+        "functionCount": 2
+      },
+      {
+        "path": "src/kernel/commands/SetAttributeCommand.ts",
+        "category": "kernel",
+        "responsibility": "`set <id> <attr> <value>` — updates an attribute via `AttributeHandler`",
+        "totalLines": 76,
+        "codeLines": 63,
+        "cyclomaticComplexity": 12,
+        "functionCount": 2
+      },
+      {
+        "path": "src/kernel/commands/UngroupCommand.ts",
+        "category": "kernel",
+        "responsibility": "`ungroup <gid>` — dissolves a container, promoting its children in place.",
+        "totalLines": 51,
+        "codeLines": 42,
+        "cyclomaticComplexity": 9,
+        "functionCount": 3
+      },
+      {
+        "path": "src/kernel/domain/Canvas.ts",
+        "category": "kernel",
+        "responsibility": "The document root (`<svg>`).",
+        "totalLines": 54,
+        "codeLines": 35,
+        "cyclomaticComplexity": 11,
+        "functionCount": 11
+      },
+      {
+        "path": "src/kernel/domain/CommandError.ts",
+        "category": "kernel",
+        "responsibility": "Expected user/domain failure surfaced as `error: <message>` by the CLI.",
+        "totalLines": 10,
+        "codeLines": 6,
+        "cyclomaticComplexity": 1,
+        "functionCount": 1
+      },
+      {
+        "path": "src/kernel/domain/Container.ts",
+        "category": "kernel",
+        "responsibility": "Base class of composite nodes (`g` containers, plugin composites and the canvas root).",
+        "totalLines": 96,
+        "codeLines": 66,
+        "cyclomaticComplexity": 19,
+        "functionCount": 13
+      },
+      {
+        "path": "src/kernel/domain/Document.ts",
+        "category": "kernel",
+        "responsibility": "Where a detached shape used to live, captured before it was removed.",
+        "totalLines": 178,
+        "codeLines": 135,
+        "cyclomaticComplexity": 41,
+        "functionCount": 21
+      },
+      {
+        "path": "src/kernel/domain/NumberFormat.ts",
+        "category": "kernel",
+        "responsibility": "Strict finite decimal literal: optional sign, digits with optional fraction.",
+        "totalLines": 46,
+        "codeLines": 30,
+        "cyclomaticComplexity": 9,
+        "functionCount": 3
+      },
+      {
+        "path": "src/kernel/domain/Shape.ts",
+        "category": "kernel",
+        "responsibility": "One serialisable attribute of a shape, e.g. `['x', '10']`.",
+        "totalLines": 155,
+        "codeLines": 99,
+        "cyclomaticComplexity": 33,
+        "functionCount": 24
+      },
+      {
+        "path": "src/kernel/domain/TextFormat.ts",
+        "category": "kernel",
+        "responsibility": "Quoting helper used by `tree`, `show` and `set` command feedback.",
+        "totalLines": 7,
+        "codeLines": 5,
+        "cyclomaticComplexity": 1,
+        "functionCount": 1
+      },
+      {
+        "path": "src/kernel/editor/Editor.ts",
+        "category": "kernel",
+        "responsibility": "Application facade: owns current document, command history, IO boundary locks,",
+        "totalLines": 212,
+        "codeLines": 176,
+        "cyclomaticComplexity": 43,
+        "functionCount": 26
+      },
+      {
+        "path": "src/kernel/editor/EditorApi.ts",
+        "category": "kernel",
+        "responsibility": "Everything the CLI layer is allowed to ask the editor (ports & adapters).",
+        "totalLines": 7,
+        "codeLines": 2,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/kernel/editor/EditorDependencies.ts",
+        "category": "kernel",
+        "responsibility": "Collaborators injected into the editor by the composition root.",
+        "totalLines": 16,
+        "codeLines": 14,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/kernel/extensions/AttributeHandler.ts",
+        "category": "kernel",
+        "responsibility": "Optional semantic result returned by `AttributeHandler.apply` so `SetAttributeCommand`",
+        "totalLines": 40,
+        "codeLines": 14,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/kernel/extensions/Command.ts",
+        "category": "kernel",
+        "responsibility": "Narrow editor facade exposed to `Command` plugins inside `CommandContext`.",
+        "totalLines": 59,
+        "codeLines": 37,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/kernel/extensions/DocumentLifecycleEvent.ts",
+        "category": "kernel",
+        "responsibility": "Kinds of document lifecycle events published by the kernel editor.",
+        "totalLines": 20,
+        "codeLines": 14,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/kernel/extensions/Plugin.ts",
+        "category": "kernel",
+        "responsibility": "Contract implemented by every plugin module's default export.",
+        "totalLines": 12,
+        "codeLines": 5,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/kernel/extensions/PluginContext.ts",
+        "category": "kernel",
+        "responsibility": "Public registration facade passed to `Plugin.activate(context, options)`.",
+        "totalLines": 20,
+        "codeLines": 12,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/kernel/extensions/PluginContractError.ts",
+        "category": "kernel",
+        "responsibility": "Raised when a plugin registers an extension object that violates an extension",
+        "totalLines": 10,
+        "codeLines": 6,
+        "cyclomaticComplexity": 1,
+        "functionCount": 1
+      },
+      {
+        "path": "src/kernel/extensions/PluginManifest.ts",
+        "category": "kernel",
+        "responsibility": "The four extension categories tracked in `package.json`'s `contributes`.",
+        "totalLines": 16,
+        "codeLines": 11,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/kernel/extensions/ShapeProvider.ts",
+        "category": "kernel",
+        "responsibility": "Capability passed to `ShapeProvider.create` so composite shape plugins (like `box`)",
+        "totalLines": 48,
+        "codeLines": 22,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/kernel/extensions/SvgElementNode.ts",
+        "category": "kernel",
+        "responsibility": "Read-only structural view of an XML element exposed to `ShapeProvider.deserialize`",
+        "totalLines": 11,
+        "codeLines": 7,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/kernel/extensions/TreeDecorator.ts",
+        "category": "kernel",
+        "responsibility": "Read-only context for one line rendered by `TreeFormatter`.",
+        "totalLines": 27,
+        "codeLines": 12,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/kernel/io/FileAccessError.ts",
+        "category": "kernel",
+        "responsibility": "Raised by a `FileGateway` when a file cannot be read or written.",
+        "totalLines": 15,
+        "codeLines": 10,
+        "cyclomaticComplexity": 1,
+        "functionCount": 1
+      },
+      {
+        "path": "src/kernel/io/FileGateway.ts",
+        "category": "kernel",
+        "responsibility": "Port abstracting the file system, so the editor can be tested in memory.",
+        "totalLines": 8,
+        "codeLines": 4,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/kernel/io/FileSystemGateway.ts",
+        "category": "kernel",
+        "responsibility": "`FileGateway` adapter over `node:fs`.",
+        "totalLines": 22,
+        "codeLines": 19,
+        "cyclomaticComplexity": 4,
+        "functionCount": 2
+      },
+      {
+        "path": "src/kernel/io/ParsedSvg.ts",
+        "category": "kernel",
+        "responsibility": "Result of parsing an SVG file: a fresh document plus non-fatal warnings.",
+        "totalLines": 7,
+        "codeLines": 5,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/kernel/io/SvgParser.ts",
+        "category": "kernel",
+        "responsibility": "SVG descriptive elements carrying no drawable geometry, skipped during read.",
+        "totalLines": 228,
+        "codeLines": 199,
+        "cyclomaticComplexity": 58,
+        "functionCount": 22
+      },
+      {
+        "path": "src/kernel/io/SvgParserPort.ts",
+        "category": "kernel",
+        "responsibility": "Port used by the editor to turn SVG text into a document.",
+        "totalLines": 6,
+        "codeLines": 4,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/kernel/io/SvgWriter.ts",
+        "category": "kernel",
+        "responsibility": "Polymorphic SVG serialiser (`SvgWriterPort`).",
+        "totalLines": 84,
+        "codeLines": 68,
+        "cyclomaticComplexity": 13,
+        "functionCount": 5
+      },
+      {
+        "path": "src/kernel/io/SvgWriterPort.ts",
+        "category": "kernel",
+        "responsibility": "Port used by the editor to serialise a document to SVG text.",
+        "totalLines": 6,
+        "codeLines": 4,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/kernel/io/XmlElement.ts",
+        "category": "kernel",
+        "responsibility": "A minimal XML element produced by `XmlParser`.",
+        "totalLines": 51,
+        "codeLines": 34,
+        "cyclomaticComplexity": 9,
+        "functionCount": 9
+      },
+      {
+        "path": "src/kernel/io/XmlParser.ts",
+        "category": "kernel",
+        "responsibility": "Strict minimal XML parser for SVG documents.",
+        "totalLines": 272,
+        "codeLines": 254,
+        "cyclomaticComplexity": 69,
+        "functionCount": 12
+      },
+      {
+        "path": "src/kernel/registry/AttributeHandlerRegistry.ts",
+        "category": "kernel",
+        "responsibility": "Registry and conflict resolver for `AttributeHandler` extensions (Extension Point 4).",
+        "totalLines": 95,
+        "codeLines": 78,
+        "cyclomaticComplexity": 27,
+        "functionCount": 7
+      },
+      {
+        "path": "src/kernel/registry/CommandRegistry.ts",
+        "category": "kernel",
+        "responsibility": "Registry of CLI commands (Extension Point 2).",
+        "totalLines": 50,
+        "codeLines": 38,
+        "cyclomaticComplexity": 15,
+        "functionCount": 5
+      },
+      {
+        "path": "src/kernel/registry/DocumentEventBus.ts",
+        "category": "kernel",
+        "responsibility": "In-memory synchronous event hub allowing plugins (such as `modified-star`)",
+        "totalLines": 25,
+        "codeLines": 18,
+        "cyclomaticComplexity": 4,
+        "functionCount": 3
+      },
+      {
+        "path": "src/kernel/registry/KernelRegistries.ts",
+        "category": "kernel",
+        "responsibility": "Aggregates the four extension point registries and lifecycle event bus owned",
+        "totalLines": 17,
+        "codeLines": 12,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      },
+      {
+        "path": "src/kernel/registry/ShapeFactory.ts",
+        "category": "kernel",
+        "responsibility": "A freshly created shape plus the optional `in <containerId>` clause.",
+        "totalLines": 157,
+        "codeLines": 124,
+        "cyclomaticComplexity": 38,
+        "functionCount": 12
+      },
+      {
+        "path": "src/kernel/registry/TreeDecoratorRegistry.ts",
+        "category": "kernel",
+        "responsibility": "Registry of `TreeDecorator` extensions (Extension Point 3).",
+        "totalLines": 62,
+        "codeLines": 49,
+        "cyclomaticComplexity": 17,
+        "functionCount": 6
+      },
+      {
+        "path": "src/main.ts",
+        "category": "assembly",
+        "responsibility": "Top-level CLI entry point.",
+        "totalLines": 11,
+        "codeLines": 2,
+        "cyclomaticComplexity": 1,
+        "functionCount": 0
+      }
+    ],
+    "vscodeFiles": [
+      {
+        "path": "vscode-svg-extension/src/SvgBadgeMatcher.ts",
+        "category": "vscode",
+        "responsibility": "Pure badge eligibility matcher for Explorer items, decoupled from the",
+        "totalLines": 24,
+        "codeLines": 16,
+        "cyclomaticComplexity": 5,
+        "functionCount": 2
+      },
+      {
+        "path": "vscode-svg-extension/src/SvgDocumentSymbolProvider.ts",
+        "category": "vscode",
+        "responsibility": "Adapter bridging the editor-agnostic `SvgOutlineParser` to VSCode's native",
+        "totalLines": 56,
+        "codeLines": 48,
+        "cyclomaticComplexity": 12,
+        "functionCount": 5
+      },
+      {
+        "path": "vscode-svg-extension/src/SvgFileDecorationProvider.ts",
+        "category": "vscode",
+        "responsibility": "Provides the `[]` badge next to `.svg` files in the VSCode Explorer.",
+        "totalLines": 41,
+        "codeLines": 29,
+        "cyclomaticComplexity": 7,
+        "functionCount": 3
+      },
+      {
+        "path": "vscode-svg-extension/src/SvgOutlineNode.ts",
+        "category": "vscode",
+        "responsibility": "A single SVG element node produced by `SvgOutlineParser` with exact UTF-16",
+        "totalLines": 50,
+        "codeLines": 39,
+        "cyclomaticComplexity": 8,
+        "functionCount": 5
+      },
+      {
+        "path": "vscode-svg-extension/src/SvgOutlineParser.ts",
+        "category": "vscode",
+        "responsibility": "Pure TypeScript recursive-descent XML/SVG parser tailored for IDE outline",
+        "totalLines": 260,
+        "codeLines": 225,
+        "cyclomaticComplexity": 61,
+        "functionCount": 10
+      },
+      {
+        "path": "vscode-svg-extension/src/extension.ts",
+        "category": "vscode",
+        "responsibility": "VSCode extension entry point.",
+        "totalLines": 24,
+        "codeLines": 14,
+        "cyclomaticComplexity": 2,
+        "functionCount": 2
+      }
+    ],
+    "dshFiles": [],
+    "cliByCategory": {
+      "kernel": {
+        "files": 55,
+        "totalLines": 3164,
+        "codeLines": 2471,
+        "cyclomaticComplexity": 615,
+        "functionCount": 242
+      },
+      "assembly": {
+        "files": 7,
+        "totalLines": 765,
+        "codeLines": 645,
+        "cyclomaticComplexity": 156,
+        "functionCount": 38
+      },
+      "plugins": {
+        "files": 17,
+        "totalLines": 1156,
+        "codeLines": 1018,
+        "cyclomaticComplexity": 180,
+        "functionCount": 104
+      }
+    },
+    "cliTotal": {
+      "files": 79,
+      "totalLines": 5085,
+      "codeLines": 4134,
+      "cyclomaticComplexity": 951,
+      "functionCount": 384
+    }
+  }
+}

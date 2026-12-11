@@ -1,5 +1,5 @@
 import { assertEquals, assertThrows, test } from '../harness.ts';
-import { CommandLexer } from '../../src/cli/CommandLexer.ts';
+import { CommandLexer } from '../../src/kernel/cli/CommandLexer.ts';
 
 const lexer = new CommandLexer();
 

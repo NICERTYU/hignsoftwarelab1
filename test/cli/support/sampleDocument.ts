@@ -1,7 +1,8 @@
-import type { Container } from '../../../src/domain/Container.ts';
-import { Document } from '../../../src/domain/Document.ts';
-import type { Shape } from '../../../src/domain/Shape.ts';
-import { ShapeFactory } from '../../../src/domain/ShapeFactory.ts';
+import type { Container } from '../../../src/kernel/domain/Container.ts';
+import { Document } from '../../../src/kernel/domain/Document.ts';
+import type { Shape } from '../../../src/kernel/domain/Shape.ts';
+import type { ShapeFactory } from '../../../src/kernel/registry/ShapeFactory.ts';
+import { createBuiltinShapeFactory } from '../../support/builtinTestRegistries.ts';
 
 /**
  * Builds documents directly from domain shapes through the frozen
@@ -24,7 +25,7 @@ function addShape(
 
 /** The `tree`/`show` sample of design contract §6. */
 export function buildSampleDocument(): Document {
-  const factory = ShapeFactory.builtin();
+  const factory = createBuiltinShapeFactory();
   const document = new Document(800, 600);
   addShape(factory, document, 'rect', 'bg', ['0', '0', '800', '600', '#ffffff'], document.root);
   addShape(factory, document, 'text', 'title', ['20', '40', 'My Diagram'], document.root);
@@ -36,7 +37,7 @@ export function buildSampleDocument(): Document {
 
 /** The two-node flowchart of the requirements §6.1 (nested containers). */
 export function buildFlowchartDocument(): Document {
-  const factory = ShapeFactory.builtin();
+  const factory = createBuiltinShapeFactory();
   const document = new Document(800, 600);
   const flowchart = addShape(factory, document, 'g', 'flowchart', [], document.root) as Container;
   const node1 = addShape(factory, document, 'g', 'node1', [], flowchart) as Container;

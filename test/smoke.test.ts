@@ -1,8 +1,8 @@
 import { assertEquals, assertThrows, test } from './harness.ts';
-import { CommandError } from '../src/domain/CommandError.ts';
-import { NumberFormat } from '../src/domain/NumberFormat.ts';
-import { TextFormat } from '../src/domain/TextFormat.ts';
-import { Document } from '../src/domain/Document.ts';
+import { CommandError } from '../src/kernel/domain/CommandError.ts';
+import { NumberFormat } from '../src/kernel/domain/NumberFormat.ts';
+import { TextFormat } from '../src/kernel/domain/TextFormat.ts';
+import { Document } from '../src/kernel/domain/Document.ts';
 
 test('NumberFormat formats integers and trims float noise', () => {
   assertEquals(NumberFormat.format(10), '10');

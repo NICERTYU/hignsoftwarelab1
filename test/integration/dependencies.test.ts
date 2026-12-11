@@ -1,101 +1,147 @@
 import { posix } from 'node:path';
-import { assertEqual, assertEquals, assertTrue, test } from '../harness.ts';
+import { assertEquals, assertTrue, test } from '../harness.ts';
 import { readSourceFiles } from './support/sourceFiles.ts';
 import type { SourceFile } from './support/sourceFiles.ts';
 
 /**
- * Dependency-direction audit over the real `src` directory's import graph
- * (design contracts §3 "模块与依赖方向（硬规则）" + §2 "import 必须写 .ts 后缀"):
+ * Phase 2 Microkernel + Plugin dependency-direction audit across `src/` and `plugins/<pkg>/src/`:
  *
- * | importer  | may depend on                                        |
- * |-----------|------------------------------------------------------|
- * | domain    | domain                                               |
- * | commands  | domain, commands                                     |
- * | io        | domain, io                                           |
- * | editor    | domain, commands, io PORTS only                      |
- * | cli       | domain, editor (EditorApi only), cli                 |
- * | main.ts   | everything (composition root)                        |
- *
- * Also checked: no third-party/bare imports (only `node:` builtins), no
- * dangling relative imports, no circular imports between layers, and no
- * circular RUNTIME imports between files (type-only imports are erased and do
- * not count: the frozen `Shape` <-> `Container` interface pair is type-only one
- * way).
+ * - `kernel/domain`     -> kernel/domain
+ * - `kernel/extensions` -> kernel/domain, kernel/extensions
+ * - `kernel/registry`   -> kernel/domain, kernel/extensions, kernel/registry
+ * - `kernel/commands`   -> kernel/domain, kernel/extensions, kernel/registry, kernel/commands
+ * - `kernel/io`         -> kernel/domain, kernel/extensions, kernel/registry, kernel/io
+ * - `kernel/editor`     -> kernel/domain, kernel/extensions, kernel/registry, kernel/commands, kernel/io PORTS only
+ * - `kernel/cli`        -> kernel/domain, kernel/extensions, kernel/registry, kernel/editor/EditorApi.ts only, kernel/cli
+ * - `host` / `main`     -> kernel/*, host/*, plugins/* (EXCEPT PluginLoader.ts must NEVER import plugins/*)
+ * - `plugin:<pkg>`      -> ONLY kernel/domain, kernel/extensions, and its own `plugin:<pkg>` (NEVER kernel internals, host, or sibling plugins!)
  */
 
-type Layer = 'domain' | 'commands' | 'io' | 'editor' | 'cli' | 'root';
+type Layer =
+  | 'kernel/domain'
+  | 'kernel/extensions'
+  | 'kernel/registry'
+  | 'kernel/commands'
+  | 'kernel/io'
+  | 'kernel/editor'
+  | 'kernel/cli'
+  | 'host'
+  | 'plugin';
 
 interface ParsedImport {
   readonly specifier: string;
   readonly typeOnly: boolean;
-  /** The whole import statement, for failure messages. */
   readonly statement: string;
 }
 
 interface SourceImport {
   readonly importer: SourceFile;
   readonly layer: Layer;
+  readonly pluginPkg: string | null;
   readonly parsed: ParsedImport;
-  readonly targetPath: string | null; // resolved src-relative path for relative imports
+  readonly targetPath: string | null;
   readonly targetLayer: Layer | 'node' | 'external';
+  readonly targetPluginPkg: string | null;
 }
 
-const LAYERS: ReadonlyMap<string, Layer> = new Map([
-  ['domain', 'domain'],
-  ['commands', 'commands'],
-  ['io', 'io'],
-  ['editor', 'editor'],
-  ['cli', 'cli'],
+const KERNEL_SUBLAYERS: ReadonlyMap<string, Layer> = new Map([
+  ['domain', 'kernel/domain'],
+  ['extensions', 'kernel/extensions'],
+  ['registry', 'kernel/registry'],
+  ['commands', 'kernel/commands'],
+  ['io', 'kernel/io'],
+  ['editor', 'kernel/editor'],
+  ['cli', 'kernel/cli'],
 ]);
 
-/** Allowed importer -> target module edges (contract §3). */
 const ALLOWED_EDGES: ReadonlyMap<Layer, readonly Layer[]> = new Map<Layer, readonly Layer[]>([
-  ['root', ['domain', 'commands', 'io', 'editor', 'cli']],
-  ['domain', ['domain']],
-  ['commands', ['domain', 'commands']],
-  ['io', ['domain', 'io']],
-  ['editor', ['domain', 'commands', 'io', 'editor']],
-  ['cli', ['domain', 'editor', 'cli']],
+  ['kernel/domain', ['kernel/domain']],
+  ['kernel/extensions', ['kernel/domain', 'kernel/extensions']],
+  ['kernel/registry', ['kernel/domain', 'kernel/extensions', 'kernel/registry']],
+  ['kernel/commands', ['kernel/domain', 'kernel/extensions', 'kernel/registry', 'kernel/commands']],
+  ['kernel/io', ['kernel/domain', 'kernel/extensions', 'kernel/registry', 'kernel/io']],
+  [
+    'kernel/editor',
+    [
+      'kernel/domain',
+      'kernel/extensions',
+      'kernel/registry',
+      'kernel/commands',
+      'kernel/io',
+      'kernel/editor',
+    ],
+  ],
+  [
+    'kernel/cli',
+    ['kernel/domain', 'kernel/extensions', 'kernel/registry', 'kernel/editor', 'kernel/cli'],
+  ],
+  [
+    'host',
+    [
+      'kernel/domain',
+      'kernel/extensions',
+      'kernel/registry',
+      'kernel/commands',
+      'kernel/io',
+      'kernel/editor',
+      'kernel/cli',
+      'host',
+      'plugin',
+    ],
+  ],
+  ['plugin', ['kernel/domain', 'kernel/extensions', 'plugin']],
 ]);
 
-/** The five io PORT files the editor is allowed to see; concrete io is forbidden. */
 const IO_PORTS: ReadonlySet<string> = new Set([
-  'io/FileAccessError.ts',
-  'io/FileGateway.ts',
-  'io/ParsedSvg.ts',
-  'io/SvgParserPort.ts',
-  'io/SvgWriterPort.ts',
+  'src/kernel/io/FileAccessError.ts',
+  'src/kernel/io/FileGateway.ts',
+  'src/kernel/io/ParsedSvg.ts',
+  'src/kernel/io/SvgParserPort.ts',
+  'src/kernel/io/SvgWriterPort.ts',
 ]);
 
-/** The CLI may only talk to the editor through its frozen `EditorApi` interface. */
-const CLI_EDITOR_API = 'editor/EditorApi.ts';
+const CLI_EDITOR_API = 'src/kernel/editor/EditorApi.ts';
 
-function layerOf(source: SourceFile): Layer {
-  const firstSegment = source.relativePath.split('/')[0] as string;
-  if (!source.relativePath.includes('/')) {
-    return 'root';
+function classifyPath(relativePath: string): { layer: Layer; pluginPkg: string | null } {
+  const parts = relativePath.split('/');
+  if (parts[0] === 'plugins' && parts.length >= 2) {
+    return { layer: 'plugin', pluginPkg: parts[1] as string };
   }
-  return LAYERS.get(firstSegment) ?? 'root';
+  if (parts[0] === 'src' && parts[1] === 'kernel' && parts.length >= 3) {
+    const sub = KERNEL_SUBLAYERS.get(parts[2] as string);
+    if (sub !== undefined) {
+      return { layer: sub, pluginPkg: null };
+    }
+  }
+  return { layer: 'host', pluginPkg: null };
 }
 
-/** Extracts every import statement of one file (single- or multi-line). */
 function parseImports(source: SourceFile): ParsedImport[] {
   const imports: ParsedImport[] = [];
   let pending: string | null = null;
   for (const rawLine of source.text.split('\n')) {
     const line = rawLine.trim();
     if (pending === null) {
-      if (!line.startsWith('import ') && line !== 'import') {
+      if (
+        !line.startsWith('import ') &&
+        line !== 'import' &&
+        !line.startsWith('export {') &&
+        !line.startsWith('export type {') &&
+        !line.startsWith('export *')
+      ) {
+        continue;
+      }
+      if (line.startsWith('export ') && !line.includes(' from ')) {
         continue;
       }
       pending = line;
     } else {
       pending = `${pending} ${line}`;
     }
-    const match = pending.match(/['"]([^'"]+)['"]\s*;?\s*$/);
+    const match = pending.match(/from\s+['"]([^'"]+)['"]\s*;?\s*$|^import\s+['"]([^'"]+)['"]\s*;?\s*$/);
     if (match !== null) {
       imports.push({
-        specifier: match[1] as string,
+        specifier: (match[1] ?? match[2]) as string,
         typeOnly: /^(?:import|export)\s+type\b/.test(pending),
         statement: pending,
       });
@@ -108,7 +154,6 @@ function parseImports(source: SourceFile): ParsedImport[] {
   return imports;
 }
 
-/** Resolves a relative specifier against the importer's src-relative path. */
 function resolveRelative(importerPath: string, specifier: string): string {
   const directory = importerPath.includes('/')
     ? importerPath.slice(0, importerPath.lastIndexOf('/'))
@@ -123,18 +168,40 @@ const sourceByPath = new Map<string, SourceFile>(
 
 const imports: SourceImport[] = [];
 for (const source of sourceFiles) {
-  const layer = layerOf(source);
+  const { layer, pluginPkg } = classifyPath(source.relativePath);
   for (const parsed of parseImports(source)) {
     if (parsed.specifier.startsWith('.')) {
       const targetPath = resolveRelative(source.relativePath, parsed.specifier);
-      const targetLayer = layerOf(
-        sourceByPath.get(targetPath) ?? { relativePath: targetPath, path: '', text: '' },
-      );
-      imports.push({ importer: source, layer, parsed, targetPath, targetLayer });
+      const target = classifyPath(targetPath);
+      imports.push({
+        importer: source,
+        layer,
+        pluginPkg,
+        parsed,
+        targetPath,
+        targetLayer: target.layer,
+        targetPluginPkg: target.pluginPkg,
+      });
     } else if (parsed.specifier.startsWith('node:')) {
-      imports.push({ importer: source, layer, parsed, targetPath: null, targetLayer: 'node' });
+      imports.push({
+        importer: source,
+        layer,
+        pluginPkg,
+        parsed,
+        targetPath: null,
+        targetLayer: 'node',
+        targetPluginPkg: null,
+      });
     } else {
-      imports.push({ importer: source, layer, parsed, targetPath: null, targetLayer: 'external' });
+      imports.push({
+        importer: source,
+        layer,
+        pluginPkg,
+        parsed,
+        targetPath: null,
+        targetLayer: 'external',
+        targetPluginPkg: null,
+      });
     }
   }
 }
@@ -143,13 +210,13 @@ function describe(edge: SourceImport): string {
   return `${edge.importer.relativePath} -> ${edge.parsed.specifier}`;
 }
 
-test('dependency audit: every src import resolves to an existing .ts file (explicit suffix)', () => {
-  assertTrue(sourceFiles.length > 40, 'audit must actually read the whole src tree');
+test('dependency audit: every relative import resolves to an existing .ts file with explicit .ts suffix', () => {
+  assertTrue(sourceFiles.length > 45, 'audit must read all src/ and plugins/*/src/ files');
   for (const edge of imports) {
     if (edge.parsed.specifier.startsWith('.')) {
       assertTrue(
         edge.parsed.specifier.endsWith('.ts'),
-        `${describe(edge)} must use an explicit .ts suffix (contract §2)`,
+        `${describe(edge)} must use an explicit .ts suffix`,
       );
       assertTrue(
         edge.targetPath !== null && sourceByPath.has(edge.targetPath),
@@ -159,7 +226,7 @@ test('dependency audit: every src import resolves to an existing .ts file (expli
   }
 });
 
-test('dependency audit: only Node builtins and project-relative imports (no third-party deps)', () => {
+test('dependency audit: only Node builtins and project-relative imports (zero third-party runtime deps)', () => {
   for (const edge of imports) {
     if (edge.parsed.specifier.startsWith('node:')) {
       continue;
@@ -169,20 +236,9 @@ test('dependency audit: only Node builtins and project-relative imports (no thir
       `${describe(edge)} uses a non-relative, non-node: specifier`,
     );
   }
-  // The concrete Node modules used by the implementation.
-  const nodeSpecifiers = new Set(
-    imports
-      .filter((edge) => edge.parsed.specifier.startsWith('node:'))
-      .map((edge) => edge.parsed.specifier),
-  );
-  assertEquals(
-    [...nodeSpecifiers].sort(),
-    ['node:fs', 'node:readline'],
-    'only node:fs and node:readline may be imported by src',
-  );
 });
 
-test('dependency audit: allowed module edges of contract §3 hold', () => {
+test('dependency audit: microkernel, host, and plugin isolation boundaries hold', () => {
   const violations: string[] = [];
   for (const edge of imports) {
     if (edge.targetLayer === 'node') {
@@ -197,20 +253,38 @@ test('dependency audit: allowed module edges of contract §3 hold', () => {
       violations.push(`${describe(edge)} (${edge.layer} -> ${edge.targetLayer})`);
       continue;
     }
-    // Extra hard rules of the frozen contract.
-    if (edge.layer === 'editor' && edge.targetLayer === 'io') {
-      const target = edge.targetPath as string;
-      if (!IO_PORTS.has(target)) {
-        violations.push(`${describe(edge)} (editor must only import io PORTS, not ${target})`);
+    if (edge.layer === 'kernel/editor' && edge.targetLayer === 'kernel/io') {
+      if (!IO_PORTS.has(edge.targetPath as string)) {
+        violations.push(`${describe(edge)} (editor must only import io PORTS)`);
       }
     }
-    if (edge.layer === 'cli' && edge.targetLayer === 'editor') {
+    if (edge.layer === 'kernel/cli' && edge.targetLayer === 'kernel/editor') {
       if (edge.targetPath !== CLI_EDITOR_API) {
-        violations.push(`${describe(edge)} (cli must only import editor/EditorApi.ts)`);
+        violations.push(`${describe(edge)} (cli must only import EditorApi.ts)`);
       }
+    }
+    if (edge.layer === 'plugin' && edge.targetLayer === 'plugin') {
+      if (edge.pluginPkg !== edge.targetPluginPkg) {
+        violations.push(
+          `${describe(edge)} (plugin ${String(edge.pluginPkg)} must not import sibling plugin ${String(edge.targetPluginPkg)})`,
+        );
+      }
+    }
+    if (edge.importer.relativePath === 'src/host/PluginLoader.ts' && edge.targetLayer === 'plugin') {
+      violations.push(`${describe(edge)} (PluginLoader must never import concrete plugins)`);
     }
   }
   assertEquals(violations, [], 'dependency-direction violations');
+});
+
+test('dependency audit: PluginLoader has zero hardcoded plugin names or switch branches', () => {
+  const loader = sourceByPath.get('src/host/PluginLoader.ts');
+  assertTrue(loader !== undefined, 'PluginLoader.ts must exist');
+  const text = (loader as SourceFile).text;
+  assertTrue(!/\bswitch\s*\(/.test(text), 'PluginLoader must not use switch statements');
+  for (const forbidden of ['shape-box', 'tree-star', 'command-stats', 'command-dir', 'builtin-shapes', 'builtin-commands']) {
+    assertTrue(!text.includes(forbidden), `PluginLoader must not mention "${forbidden}"`);
+  }
 });
 
 test('dependency audit: no circular layer dependencies', () => {
@@ -248,12 +322,10 @@ test('dependency audit: no circular layer dependencies', () => {
   for (const layer of adjacency.keys()) {
     visit(layer, []);
   }
-  assertEquals(cycles, [], 'circular module dependencies');
+  assertEquals(cycles, [], 'circular layer dependencies');
 });
 
 test('dependency audit: no circular runtime imports between files (type-only imports excluded)', () => {
-  // Only value imports create runtime edges; `import type` is erased by Node's
-  // type stripping (the frozen Shape <-> Container pair is type-only one way).
   const valueGraph = new Map<string, string[]>();
   for (const edge of imports) {
     if (edge.parsed.typeOnly || edge.targetPath === null) {
@@ -290,24 +362,21 @@ test('dependency audit: no circular runtime imports between files (type-only imp
   );
 });
 
-test('dependency audit: no `if/switch` dispatch on typeName outside the two allowed dispatch points', () => {
-  // Spec §2.1: name-based dispatch is allowed only in CommandDispatcher
-  // (command name) and ShapeFactory (shape type); elsewhere polymorphism rules.
+test('dependency audit: kernel has zero name-based shape/command type dispatch', () => {
   const typeNameComparison = /\.typeName\s*(?:===|!==|==|!=)/;
   const typeNameSwitch = /switch\s*\(\s*[^)]*\.typeName/;
   const tagSwitch = /switch\s*\(\s*(?:tag|type)\s*\)/;
   const offenders: string[] = [];
   for (const source of sourceFiles) {
+    if (!source.relativePath.startsWith('src/kernel/')) {
+      continue;
+    }
     if (typeNameComparison.test(source.text) || typeNameSwitch.test(source.text)) {
       offenders.push(source.relativePath);
     }
-    if (
-      tagSwitch.test(source.text) &&
-      source.relativePath !== 'domain/ShapeFactory.ts' &&
-      source.relativePath !== 'cli/CommandDispatcher.ts'
-    ) {
+    if (tagSwitch.test(source.text)) {
       offenders.push(`${source.relativePath} (switch on tag/type)`);
     }
   }
-  assertEquals(offenders, [], 'type-name dispatch must be polymorphic outside the two dispatch points');
+  assertEquals(offenders, [], 'kernel must be free of concrete shape/tag branching');
 });

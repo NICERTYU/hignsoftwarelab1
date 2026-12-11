@@ -1,5 +1,5 @@
-import { CommandHistory } from '../../src/commands/CommandHistory.ts';
-import { UngroupCommand } from '../../src/commands/UngroupCommand.ts';
+import { CommandHistory } from '../../src/kernel/commands/CommandHistory.ts';
+import { UngroupCommand } from '../../src/kernel/commands/UngroupCommand.ts';
 import { assertEquals, assertThrows, test } from '../harness.ts';
 import { addShape, childIds, createDocument, requireContainer } from '../support/fixtures.ts';
 import { TestHost } from '../support/TestHost.ts';
